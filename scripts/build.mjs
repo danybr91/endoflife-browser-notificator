@@ -9,6 +9,7 @@ const views = [
 ];
 const uiScripts = [
   'src/ui/shared-context.js',
+  'src/ui/reader/lifecycle.js',
   'src/ui/reader/reader.js',
   'src/ui/settings/products/form/form.js',
   'src/ui/settings/general/general-settings.js',

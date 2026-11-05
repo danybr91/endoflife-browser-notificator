@@ -30,9 +30,10 @@ async function refresh() {
       const latestRelease = product.releases.find(entry => !entry.releaseDate || entry.releaseDate <= new Date().toISOString().slice(0, 10));
       const latestCycle = latestRelease?.name || null;
       const latestVersion = latestRelease?.latest?.name || latestCycle;
+      const latestLink = latestRelease?.latest?.link || null;
       const index = product.releases.indexOf(release);
       const newer = index > 0 ? product.releases.slice(0, index).find(entry => entry.isEol === false && (!entry.releaseDate || entry.releaseDate <= new Date().toISOString().slice(0, 10))) : null;
-      return { ...item, name: product.label || item.name, release, latestCycle, latestVersion, newer: newer ? { name: newer.name, latest: newer.latest?.name, isLts: newer.isLts } : null, noticeKey: settings.notifications ? noticeKey : '', error: '' };
+      return { ...item, name: product.label || item.name, release, latestCycle, latestVersion, latestLink, newer: newer ? { name: newer.name, latest: newer.latest?.name, isLts: newer.isLts } : null, noticeKey: settings.notifications ? noticeKey : '', error: '' };
     });
     const lastUpdated = Date.now();
     await api.storage.local.set({ products: updated, lastUpdated, refreshErrors: failures });

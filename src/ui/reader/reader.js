@@ -23,8 +23,14 @@ function render() {
       const current = node('span', item.release.latest?.name || item.release.name, `version-badge ${state}`);
       current.title = expired ? 'Última versión del ciclo seguido: sin soporte' : state === 'current' ? 'Última versión del ciclo seguido: actualizado' : state === 'outdated' ? 'Última versión del ciclo seguido: hay un ciclo más reciente' : 'Última versión del ciclo seguido: ciclo más reciente desconocido';
       const latestVersion = item.latestVersion || (item.latestCycle === item.release.name ? item.release.latest?.name : item.newer?.name === item.latestCycle ? item.newer.latest : null) || item.latestCycle;
-      const latest = node('span', latestVersion || '—', 'version-badge latest');
-      latest.title = item.latestCycle ? 'Última versión del ciclo más reciente' : 'Ciclo más reciente desconocido; actualiza los datos';
+      let latestUrl;
+      try {
+        const url = new URL(item.latestLink);
+        if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) latestUrl = url.href;
+      } catch {}
+      const latest = node(latestUrl ? 'a' : 'span', latestVersion || '—', 'version-badge latest');
+      if (latestUrl) { latest.href = latestUrl; latest.target = '_blank'; latest.rel = 'noopener noreferrer'; }
+      latest.title = latestUrl ? 'Abrir información de la versión más reciente' : item.latestCycle ? 'Última versión del ciclo más reciente' : 'Ciclo más reciente desconocido; actualiza los datos';
       latest.setAttribute('aria-label', `${latest.title}: ${latest.textContent}`);
       heading.append(current);
       if (!latestVersion || latestVersion !== current.textContent) heading.append(latest);
@@ -33,12 +39,10 @@ function render() {
     row.append(head);
     if (item.release) {
       const release = item.release, days = daysUntil(release.eolFrom);
-      if (!item.cycle || release.latest?.name) row.append(node('div', `${item.cycle ? '' : 'Seguimiento del más reciente'}${!item.cycle && release.latest?.name ? ' · ' : ''}${release.latest?.name ? `Última versión del ciclo: ${release.latest.name}` : ''}`, 'meta'));
       let status = 'Fecha de fin de soporte desconocida', kind = '';
       if (days !== null) { status = days < 0 ? `Sin soporte desde ${release.eolFrom}` : days === 0 ? 'El soporte termina hoy' : `Fin de soporte en ${days} días · ${release.eolFrom}`; kind = days < 0 ? 'expired' : days <= settings.days ? 'soon' : ''; }
       else if (release.isEol === true) { status = 'Sin soporte · fecha desconocida'; kind = 'expired'; }
-      row.append(productLink(item, status, `status ${kind}`));
-      if (item.newer?.latest) row.append(node('div', `Última versión del ciclo ${item.newer.name}: ${item.newer.latest}${item.newer.isLts ? ' · LTS' : ''}`, 'meta'));
+      row.append(lifecycle(item, status));
     } else row.append(node('div', 'Pendiente de actualización', 'meta'));
     if (item.error) row.append(node('div', `${item.error}. Se muestran los últimos datos disponibles.`, 'meta'));
     list.append(row);
