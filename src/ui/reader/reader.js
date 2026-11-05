@@ -1,0 +1,24 @@
+function render() {
+  const list = $('list'); list.replaceChildren();
+  const query = $('search').value.trim().toLocaleLowerCase();
+  const items = products.filter(item => `${item.name} ${item.cycle || ''}`.toLocaleLowerCase().includes(query)).sort((a,b) => $('sort').value === 'name' ? a.name.localeCompare(b.name) : (daysUntil(a.release?.eolFrom) ?? Infinity) - (daysUntil(b.release?.eolFrom) ?? Infinity));
+  if (!items.length) { list.append(node('p', products.length ? 'No hay resultados para esta búsqueda.' : 'Añade software para consultar su fin de soporte.', 'empty')); return; }
+  for (const item of items) {
+    const row = node('article', '', 'item'), head = node('div', '', 'item-head');
+    head.append(node('strong', item.name), iconButton('pencil', `Editar ${item.name}`, () => edit(item)), iconButton('trash', `Eliminar ${item.name}`, async () => { if (!confirm(`¿Eliminar ${item.name}?`)) return; products = products.filter(p => p.id !== item.id); await api.storage.local.set({ products }); }));
+    row.append(head);
+    if (item.release) {
+      const release = item.release, days = daysUntil(release.eolFrom);
+      row.append(node('div', `Ciclo ${release.label || release.name}${item.cycle ? '' : ' · seguimiento del más reciente'}${release.latest?.name ? ` · última versión ${release.latest.name}` : ''}`, 'meta'));
+      let status = 'Fecha de fin de soporte desconocida', kind = '';
+      if (days !== null) { status = days < 0 ? `Sin soporte desde ${release.eolFrom}` : days === 0 ? 'El soporte termina hoy' : `Fin de soporte en ${days} días · ${release.eolFrom}`; kind = days < 0 ? 'expired' : days <= settings.days ? 'soon' : ''; }
+      else if (release.isEol === true) { status = 'Sin soporte · fecha desconocida'; kind = 'expired'; }
+      row.append(node('span', status, `status ${kind}`));
+      if (item.newer) row.append(node('div', `Ciclo más reciente con soporte: ${item.newer.name}${item.newer.latest ? ` · última versión ${item.newer.latest}` : ''}${item.newer.isLts ? ' · LTS' : ''}`, 'meta'));
+    } else row.append(node('div', 'Pendiente de actualización', 'meta'));
+    if (item.error) row.append(node('div', `${item.error}. Se muestran los últimos datos disponibles.`, 'meta'));
+    const link = node('a', 'Ver en endoflife.date'); link.href = `https://endoflife.date/${encodeURIComponent(item.slug)}`; link.target = '_blank'; link.rel = 'noopener noreferrer'; const linkRow = node('div', '', 'meta'); linkRow.append(link); row.append(linkRow); list.append(row);
+  }
+}
+async function load() { const data = await api.storage.local.get(['products', 'settings', 'lastUpdated', 'refreshErrors']); products = Array.isArray(data.products) ? data.products : []; settings = { ...defaults, ...data.settings }; $('updated').textContent = data.lastUpdated ? `Actualizado ${new Date(data.lastUpdated).toLocaleString()}` : 'Sin actualizar'; $('updated').title = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : ''; render(); if (data.refreshErrors) showMessage(`No se pudieron actualizar ${data.refreshErrors} productos.`, true); }
+async function doRefresh() { $('refresh').disabled = true; showMessage('Actualizando…'); try { const result = await send({ type: 'refresh' }); await load(); if (!result.failures) showMessage('Actualización completada.'); } catch { showMessage('No se pudo actualizar. Comprueba la conexión.', true); } finally { $('refresh').disabled = false; } }

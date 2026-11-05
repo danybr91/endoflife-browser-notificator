@@ -1,0 +1,2 @@
+$('settings').addEventListener('click', () => { $('interval').value = settings.interval; $('days').value = settings.days; $('notifications').checked = settings.notifications; page('settings'); });
+$('settings-form').addEventListener('submit', async event => { event.preventDefault(); settings = { interval: Number($('interval').value), days: Number($('days').value), notifications: $('notifications').checked }; await api.storage.local.set({ settings }); page('list'); render(); });

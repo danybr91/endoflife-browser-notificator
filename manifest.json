@@ -15,12 +15,12 @@
     "default_title": "Fin de soporte",
     "default_popup": "src/main.html",
     "default_icon": {
-      "128": "src/icon.png"
+      "128": "src/assets/icons/icon.png"
     }
   },
   "background": {
     "scripts": [
-      "src/background.js"
+      "src/background/background.js"
     ]
   },
   "browser_specific_settings": {
@@ -35,6 +35,6 @@
     }
   },
   "icons": {
-    "128": "src/icon.png"
+    "128": "src/assets/icons/icon.png"
   }
 }
