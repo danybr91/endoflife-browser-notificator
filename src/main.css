@@ -20,3 +20,5 @@
 #settings-page h2{margin-top:0}.credits{margin:24px 0 0;color:var(--muted);font-size:12px}.credits a{color:var(--accent)}
 
 .lifecycle-segment.warning{background:#d39c22}.lifecycle-marker.warning{background:#d39c22;box-shadow:0 0 0 1px #d39c22}
+
+.settings-divider{height:0;margin:0 0 16px;border:0;border-top:1px solid var(--border)}#settings-page h2,#settings-page h3{margin:0 0 10px;font-size:17px;font-weight:600}#settings-page h3{margin-top:24px}.credits{margin:8px 0;color:var(--muted);font-size:12px}.credits a{color:var(--accent)}
