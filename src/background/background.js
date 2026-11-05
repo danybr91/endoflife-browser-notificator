@@ -6,12 +6,18 @@ async function schedule() {
   await api.alarms.create('eol-refresh', { delayInMinutes: Math.max(1, Number(settings.interval) || 24) * 60 });
 }
 async function badge(products, settings) {
-  const count = products.filter(item => {
-    const days = daysUntil(item.release?.eolFrom);
-    return item.release && (item.release.isEol === true || (days !== null && days <= settings.days));
-  }).length;
-  await api.action.setBadgeText({ text: count ? String(count) : '' });
-  if (count) await api.action.setBadgeBackgroundColor({ color: '#a33a36' });
+  let expired = 0, upcoming = 0;
+  for (const item of products) {
+    if (!item.release) continue;
+    const days = daysUntil(item.release.eolFrom);
+    if (item.release.isEol === true || (days !== null && days < 0)) expired++;
+    else if (days !== null && days <= settings.days) upcoming++;
+  }
+  const total = expired + upcoming;
+  const text = total ? String(total) : '';
+  await api.action.setBadgeText({ text });
+  await api.action.setTitle({ title: `Fin de soporte: ${expired} sin soporte, ${upcoming} próximos a caducar` });
+  if (text) await api.action.setBadgeBackgroundColor({ color: expired ? '#a33a36' : '#946400' });
 }
 async function refreshAndSchedule() { try { await refresh(); } finally { await schedule(); } }
 api.runtime.onInstalled.addListener(() => { refreshAndSchedule().catch(console.error); });
