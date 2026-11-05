@@ -432,6 +432,14 @@ body.tab #open {
   color: #8867b5;
 }
 
+.lifecycle-label.warning {
+  color: #d39c22;
+}
+
+.lifecycle-label.expired {
+  color: var(--danger);
+}
+
 .lifecycle-track {
   position: relative;
   display: flex;
@@ -493,9 +501,22 @@ body.tab #open {
   box-shadow: 0 0 0 1px #8867b5;
 }
 
-.lifecycle-marker.empty {
+.lifecycle-marker.empty-before {
   background: var(--border);
   box-shadow: 0 0 0 1px var(--border);
+}
+
+.lifecycle-marker.empty-after {
+  background: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.lifecycle-segment.empty-before {
+  background: var(--border);
+}
+
+.lifecycle-segment.empty-after {
+  background: var(--danger);
 }
 
 .item a.version-badge.latest {

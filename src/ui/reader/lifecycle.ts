@@ -51,6 +51,21 @@ function supportPeriodText(period: SupportPeriod): string {
   return `${period.name}: ${timing} · ${period.date}`;
 }
 
+function warningPeriod(now: number, dates: CycleDates, warning: number): LifecyclePhase | null {
+  if (!warning || now < dates.start || now >= dates.finish) return null;
+  if (now < dates.end && now >= dates.end - warning) {
+    return Number.isFinite(dates.activeEnd) && dates.activeEnd < dates.end ? 'security' : 'active';
+  }
+  if (dates.finish > dates.end && now >= dates.finish - warning) return 'extended';
+  return null;
+}
+
+function periodColor(period: SupportPeriod, warning: LifecyclePhase | null): LifecyclePhase | 'expired' {
+  const days = daysUntil(period.date);
+  if (days !== null && days < 0) return 'expired';
+  return warning === period.phase ? 'warning' : period.phase;
+}
+
 export function lifecycleScale(items: Product[]): LifecycleScale | null {
   const ranges = items.map(({ release }) => {
     const dates = release ? cycleDates(release) : null;
@@ -101,7 +116,8 @@ function appendSegments(track: HTMLElement, points: number[], dates: CycleDates,
     const from = points[index];
     const to = points[index + 1];
     const phase = phaseAt(from, dates, warning);
-    const segment = node('span', '', `lifecycle-segment ${phase}`);
+    const outsidePhase = phase === 'empty' ? (from < dates.start ? 'empty-before' : 'empty-after') : phase;
+    const segment = node('span', '', `lifecycle-segment ${outsidePhase}`);
     segment.title = titles[phase];
     segment.style.width = `${(to - from) / (scale.end - scale.start) * 100}%`;
     track.append(segment);
@@ -110,7 +126,9 @@ function appendSegments(track: HTMLElement, points: number[], dates: CycleDates,
 
 function appendMarker(track: HTMLElement, summary: string, dates: CycleDates, scale: LifecycleScale, warning: number, now: number): void {
   const markerTime = Math.max(scale.start, Math.min(scale.end - 1, now));
-  const marker = node('span', '', `lifecycle-marker ${phaseAt(markerTime, dates, warning)}`);
+  const phase = phaseAt(markerTime, dates, warning);
+  const outsidePhase = phase === 'empty' ? (markerTime < dates.start ? 'empty-before' : 'empty-after') : phase;
+  const marker = node('span', '', `lifecycle-marker ${outsidePhase}`);
   marker.style.left = `${Math.max(0, Math.min(100, (now - scale.start) / (scale.end - scale.start) * 100))}%`;
   marker.title = summary;
   marker.setAttribute('aria-hidden', 'true');
@@ -121,14 +139,17 @@ export function lifecycle(item: Product, scale: LifecycleScale): HTMLElement {
   const release = item.release!;
   const dates = cycleDates(release);
   const now = currentDate();
+  const warning = Math.max(0, Number(appState.settings.days) || 0) * 86400000;
+  const activeWarningPeriod = warningPeriod(now, dates, warning);
   const periods = supportPeriods(release, dates).map((period) => ({
     ...period,
-    text: supportPeriodText(period)
+    text: supportPeriodText(period),
+    color: periodColor(period, activeWarningPeriod)
   }));
   const summary = periods.map((period) => period.text).join('\n');
   const container = node('div', '', 'lifecycle');
   for (const period of periods) {
-    container.append(node('div', period.text, `lifecycle-label ${period.phase}`));
+    container.append(node('div', period.text, `lifecycle-label ${period.color}`));
   }
 
   if (!Number.isFinite(dates.start) || !Number.isFinite(dates.end) || dates.end <= dates.start) {
@@ -139,7 +160,6 @@ export function lifecycle(item: Product, scale: LifecycleScale): HTMLElement {
     return container;
   }
 
-  const warning = Math.max(0, Number(appState.settings.days) || 0) * 86400000;
   const points = boundaries(dates, scale, warning);
   const track = createTrack(release, summary, dates);
   appendSegments(track, points, dates, scale, warning);
