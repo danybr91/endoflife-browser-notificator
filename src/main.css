@@ -13,7 +13,7 @@
 
 .item-head button:has(.pencil){color:#946400}.item-head button:has(.trash){color:var(--danger)}.item-head button:last-child{margin-right:6px}@media(prefers-color-scheme:dark){.item-head button:has(.pencil){color:#e2b75a}}
 
-#list-page{padding:0}#list-page .filters{padding:12px 14px 10px}#list-page .item{padding-left:14px;padding-right:14px}
+#list-page{padding:0}#list-controls{flex:none;padding:12px 14px 10px}#list-page .item{padding-left:14px;padding-right:14px}
 
 #list .item:last-child{border-bottom:0}
 
