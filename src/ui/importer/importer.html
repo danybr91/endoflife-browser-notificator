@@ -1,0 +1,12 @@
+<main id="importer" class="importer">
+  <section class="importer-panel" aria-labelledby="importer-title">
+    <h2 id="importer-title">Importar configuración</h2>
+    <p>Selecciona un archivo JSON exportado desde esta extensión.</p>
+    <button id="select-import-file" type="button">Seleccionar archivo JSON</button>
+    <input id="import-file" type="file" accept=".json,application/json" hidden>
+    <progress id="import-progress" aria-label="Progreso de importación" hidden></progress>
+    <p id="import-status" role="status" aria-live="polite">Esperando archivo.</p>
+    <p id="import-error" role="alert" hidden></p>
+    <section id="import-result" aria-live="polite" hidden><h3>Importación completada</h3><p><strong id="import-product-count">0</strong> productos importados.</p></section>
+  </section>
+</main>
