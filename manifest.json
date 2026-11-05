@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Seguimiento de fin de soporte",
+  "version": "1.0.0",
+  "description": "Consulta el fin de soporte de tus productos en endoflife.date.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://endoflife.date/*"
+  ],
+  "action": {
+    "default_title": "Fin de soporte",
+    "default_popup": "src/main.html",
+    "default_icon": {
+      "128": "src/icon.png"
+    }
+  },
+  "background": {
+    "scripts": [
+      "src/background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "eol-notificator@mobius.one",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "128": "src/icon.png"
+  }
+}
