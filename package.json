@@ -1,5 +1,11 @@
 {
   "name": "eol-notificator",
   "private": true,
-  "scripts": { "build": "node scripts/build.mjs" }
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2",
+    "typescript": "7.0.2"
+  }
 }

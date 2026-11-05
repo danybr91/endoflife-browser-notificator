@@ -1,0 +1,159 @@
+import type { Product } from '../../models/product';
+import { api } from '../../services/webextension';
+import { $, appState, daysUntil, iconButton, node, send, showMessage } from '../shared-context';
+import { lifecycle, lifecycleScale } from './lifecycle';
+import type { LifecycleScale } from './lifecycle';
+import { edit } from '../settings/products/form/form';
+
+function productLink(item: Product): HTMLAnchorElement {
+  const link = node('a', item.name) as HTMLAnchorElement;
+  link.href = `https://endoflife.date/${encodeURIComponent(item.slug)}`;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function visibleProducts(): Product[] {
+  const query = ($('search') as HTMLInputElement).value.trim().toLocaleLowerCase();
+  const sortByName = ($('sort') as HTMLSelectElement).value === 'name';
+  return appState.products
+    .filter((item) => `${item.name} ${item.cycle || ''}`.toLocaleLowerCase().includes(query))
+    .sort((a, b) => sortByName
+      ? a.name.localeCompare(b.name)
+      : (daysUntil(a.release?.eolFrom) ?? Infinity) - (daysUntil(b.release?.eolFrom) ?? Infinity));
+}
+
+function releaseState(item: Product): 'expired' | 'unknown' | 'current' | 'outdated' {
+  const days = daysUntil(item.release?.eolFrom);
+  if (item.release?.isEol === true || (days !== null && days < 0)) return 'expired';
+  if (!item.latestCycle) return 'unknown';
+  return item.release?.name === item.latestCycle ? 'current' : 'outdated';
+}
+
+function currentVersion(item: Product, state: string): HTMLSpanElement {
+  const release = item.release!;
+  const badge = node('span', release.latest?.name || release.name, `version-badge ${state}`) as HTMLSpanElement;
+  const titles = {
+    expired: 'Última versión del ciclo seguido: sin soporte',
+    current: 'Última versión del ciclo seguido: actualizado',
+    outdated: 'Última versión del ciclo seguido: hay un ciclo más reciente',
+    unknown: 'Última versión del ciclo seguido: ciclo más reciente desconocido'
+  };
+  badge.title = titles[state as keyof typeof titles];
+  return badge;
+}
+
+function latestVersion(item: Product): string | null {
+  return item.latestVersion
+    || (item.latestCycle === item.release?.name ? item.release.latest?.name : null)
+    || (item.newer?.name === item.latestCycle ? item.newer.latest : null)
+    || item.latestCycle;
+}
+
+function latestUrl(item: Product): string | undefined {
+  if (!item.latestLink) return undefined;
+  try {
+    const url = new URL(item.latestLink);
+    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) return url.href;
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function latestVersionBadge(item: Product, version: string | null): HTMLElement {
+  const url = latestUrl(item);
+  const badge = node(url ? 'a' : 'span', version || '—', 'version-badge latest') as HTMLAnchorElement;
+  if (url) {
+    badge.href = url;
+    badge.target = '_blank';
+    badge.rel = 'noopener noreferrer';
+  }
+  badge.title = url
+    ? 'Abrir información de la versión más reciente'
+    : item.latestCycle
+      ? 'Última versión del ciclo más reciente'
+      : 'Ciclo más reciente desconocido; actualiza los datos';
+  badge.setAttribute('aria-label', `${badge.title}: ${badge.textContent}`);
+  return badge;
+}
+
+function itemHeading(item: Product): HTMLElement {
+  const heading = node('div', '', 'item-heading');
+  const title = node('strong', '');
+  title.append(productLink(item));
+  heading.append(title);
+  if (!item.release) return heading;
+
+  const state = releaseState(item);
+  const current = currentVersion(item, state);
+  const latest = latestVersion(item);
+  heading.append(current);
+  if (!latest || latest !== current.textContent) heading.append(latestVersionBadge(item, latest));
+  return heading;
+}
+
+function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
+  const days = daysUntil(item.release?.eolFrom);
+  const expired = item.release && (item.release.isEol === true || (days !== null && days < 0));
+  const warning = item.release && !expired && days !== null && days <= appState.settings.days;
+  const row = node('article', '', expired ? 'item alert-danger' : warning ? 'item alert-warning' : 'item');
+  const head = node('div', '', 'item-head');
+  head.append(
+    itemHeading(item),
+    iconButton('pencil', `Editar ${item.name}`, () => edit(item)),
+    iconButton('trash', `Eliminar ${item.name}`, async () => {
+      if (!confirm(`¿Eliminar ${item.name}?`)) return;
+      appState.products = appState.products.filter((product) => product.id !== item.id);
+      await api.storage.local.set({ products: appState.products });
+    })
+  );
+  row.append(head);
+  if (item.release) {
+    const itemScale = appState.settings.scale === 'individual' ? lifecycleScale([item]) : scale;
+    row.append(lifecycle(item, itemScale!));
+  } else {
+    row.append(node('div', 'Pendiente de actualización', 'meta'));
+  }
+  if (item.error) row.append(node('div', `${item.error}. Se muestran los últimos datos disponibles.`, 'meta'));
+  return row;
+}
+
+export function render(): void {
+  const list = $('list');
+  list.replaceChildren();
+  const items = visibleProducts();
+  if (!items.length) {
+    const message = appState.products.length
+      ? 'No hay resultados para esta búsqueda.'
+      : 'Añade software para consultar su fin de soporte.';
+    list.append(node('p', message, 'empty-message'));
+    return;
+  }
+  const scale = lifecycleScale(items);
+  list.append(...items.map((item) => itemRow(item, scale)));
+}
+
+export async function load(): Promise<void> {
+  const data = await api.storage.local.get(['products', 'settings', 'lastUpdated', 'refreshErrors']);
+  appState.products = Array.isArray(data.products) ? data.products : [];
+  appState.settings = { ...appState.settings, ...data.settings };
+  $('updated').textContent = data.lastUpdated ? `Actualizado ${new Date(data.lastUpdated).toLocaleString()}` : 'Sin actualizar';
+  $('updated').title = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : '';
+  render();
+  if (data.refreshErrors) showMessage(`No se pudieron actualizar ${data.refreshErrors} productos.`, true);
+}
+
+export async function doRefresh(): Promise<void> {
+  ($('refresh') as HTMLButtonElement).disabled = true;
+  showMessage('Actualizando…');
+  try {
+    const result = await send({ type: 'refresh' });
+    await load();
+    if (!result.failures) showMessage('Actualización completada.');
+  } catch {
+    showMessage('No se pudo actualizar. Comprueba la conexión.', true);
+  } finally {
+    ($('refresh') as HTMLButtonElement).disabled = false;
+  }
+}

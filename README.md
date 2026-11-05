@@ -8,7 +8,7 @@ Los productos, ajustes y últimos datos consultados se guardan en el dispositivo
 
 ## Compilación e instalación
 
-Requisitos: Node.js y npm. Sin dependencias adicionales.
+Requisitos: Node.js y npm. Instala las dependencias de compilación con `npm ci`.
 
 ```sh
 npm run build
