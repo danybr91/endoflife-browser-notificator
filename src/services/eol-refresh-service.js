@@ -27,9 +27,12 @@ async function refresh() {
       const state = release.isEol === true || (days !== null && days < 0) ? 'expired' : days !== null && days <= settings.days ? 'soon' : '';
       const noticeKey = state ? `${release.name}:${release.eolFrom}:${state}` : '';
       if (settings.notifications && noticeKey && noticeKey !== item.noticeKey) notices.push(`${product.label || item.name} ${release.name}: ${state === 'expired' ? 'sin soporte' : `fin de soporte en ${days} días`}`);
+      const latestRelease = product.releases.find(entry => !entry.releaseDate || entry.releaseDate <= new Date().toISOString().slice(0, 10));
+      const latestCycle = latestRelease?.name || null;
+      const latestVersion = latestRelease?.latest?.name || latestCycle;
       const index = product.releases.indexOf(release);
       const newer = index > 0 ? product.releases.slice(0, index).find(entry => entry.isEol === false && (!entry.releaseDate || entry.releaseDate <= new Date().toISOString().slice(0, 10))) : null;
-      return { ...item, name: product.label || item.name, release, newer: newer ? { name: newer.name, latest: newer.latest?.name, isLts: newer.isLts } : null, noticeKey: settings.notifications ? noticeKey : '', error: '' };
+      return { ...item, name: product.label || item.name, release, latestCycle, latestVersion, newer: newer ? { name: newer.name, latest: newer.latest?.name, isLts: newer.isLts } : null, noticeKey: settings.notifications ? noticeKey : '', error: '' };
     });
     const lastUpdated = Date.now();
     await api.storage.local.set({ products: updated, lastUpdated, refreshErrors: failures });
