@@ -1,4 +1,14 @@
-function lifecycle(item, status) {
+function lifecycleScale(items) {
+  const ranges = items.map(({ release }) => {
+    const start = Date.parse(`${release?.releaseDate}T00:00:00Z`);
+    const end = Date.parse(`${release?.eolFrom}T00:00:00Z`);
+    const extendedEnd = Date.parse(`${release?.eoesFrom}T00:00:00Z`);
+    return { start, end: Number.isFinite(extendedEnd) && extendedEnd > end ? extendedEnd : end, valid: Number.isFinite(start) && Number.isFinite(end) && end > start };
+  }).filter(range => range.valid);
+  if (!ranges.length) return null;
+  return { start: Math.min(...ranges.map(range => range.start)), end: Math.max(...ranges.map(range => range.end)) };
+}
+function lifecycle(item, status, scale) {
   const release = item.release;
   const start = Date.parse(`${release.releaseDate}T00:00:00Z`);
   const end = Date.parse(`${release.eolFrom}T00:00:00Z`);
@@ -26,26 +36,24 @@ function lifecycle(item, status) {
     return container;
   }
 
-  const warning = Math.max(0, Number(settings.days) || 0) * 86400000;
-  const boundaries = [start, end, finish];
+  const boundaries = [scale.start, start, end, finish, scale.end];
   if (Number.isFinite(activeEnd) && activeEnd > start && activeEnd < end) boundaries.push(activeEnd);
-  if (warning) boundaries.push(Math.max(start, end - warning));
-  if (warning && finish > end) boundaries.push(Math.max(end, finish - warning));
   const points = [...new Set(boundaries)].sort((a, b) => a - b);
   const track = node('div', '', 'lifecycle-track');
   track.setAttribute('role', 'img');
   track.setAttribute('aria-label', `Ciclo desde ${release.releaseDate} hasta ${finish === extendedEnd ? release.eoesFrom : release.eolFrom}. ${status}`);
+  const phaseAt = time => time < start || time >= finish ? 'empty' : time >= end ? 'extended' : Number.isFinite(activeEnd) && time >= activeEnd ? 'security' : 'active';
   for (let i = 0; i < points.length - 1; i++) {
     const from = points[i], to = points[i + 1];
-    let phase = from >= end ? 'extended' : Number.isFinite(activeEnd) && from >= activeEnd ? 'security' : 'active';
-    if (warning && ((from < end && from >= end - warning) || (from >= end && from >= finish - warning))) phase = 'warning';
+    const phase = phaseAt(from);
     const segment = node('span', '', `lifecycle-segment ${phase}`);
-    segment.title = { active: 'Soporte activo', security: 'Soporte de seguridad', extended: 'Soporte extendido', warning: 'Plazo de aviso' }[phase];
-    segment.style.width = `${(to - from) / (finish - start) * 100}%`;
+    segment.title = { active: 'Soporte activo', security: 'Soporte de seguridad', extended: 'Soporte extendido', empty: 'Fuera del ciclo' }[phase];
+    segment.style.width = `${(to - from) / (scale.end - scale.start) * 100}%`;
     track.append(segment);
   }
-  const marker = node('span', '', `lifecycle-marker${now > finish || (release.isEol === true && !extended) ? ' expired' : ''}`);
-  marker.style.left = `${Math.max(0, Math.min(100, (now - start) / (finish - start) * 100))}%`;
+  const markerTime = Math.max(scale.start, Math.min(scale.end - 1, now));
+  const marker = node('span', '', `lifecycle-marker ${phaseAt(markerTime)}`);
+  marker.style.left = `${Math.max(0, Math.min(100, (now - scale.start) / (scale.end - scale.start) * 100))}%`;
   marker.setAttribute('aria-hidden', 'true');
   track.append(marker);
   container.append(track);
