@@ -9,10 +9,13 @@ function render() {
   const list = $('list'); list.replaceChildren();
   const query = $('search').value.trim().toLocaleLowerCase();
   const items = products.filter(item => `${item.name} ${item.cycle || ''}`.toLocaleLowerCase().includes(query)).sort((a,b) => $('sort').value === 'name' ? a.name.localeCompare(b.name) : (daysUntil(a.release?.eolFrom) ?? Infinity) - (daysUntil(b.release?.eolFrom) ?? Infinity));
-  if (!items.length) { list.append(node('p', products.length ? 'No hay resultados para esta búsqueda.' : 'Añade software para consultar su fin de soporte.', 'empty')); return; }
+  if (!items.length) { list.append(node('p', products.length ? 'No hay resultados para esta búsqueda.' : 'Añade software para consultar su fin de soporte.', 'empty-message')); return; }
   const scale = lifecycleScale(items);
   for (const item of items) {
-    const row = node('article', '', 'item'), head = node('div', '', 'item-head');
+    const alertDays = daysUntil(item.release?.eolFrom);
+    const expired = item.release && (item.release.isEol === true || (alertDays !== null && alertDays < 0));
+    const warning = item.release && !expired && alertDays !== null && alertDays <= settings.days;
+    const row = node('article', '', expired ? 'item alert-danger' : warning ? 'item alert-warning' : 'item'), head = node('div', '', 'item-head');
     const heading = node('div', '', 'item-heading');
     const title = node('strong', '');
     title.append(productLink(item, item.name));
@@ -23,7 +26,7 @@ function render() {
       const state = expired ? 'expired' : !item.latestCycle ? 'unknown' : item.release.name === item.latestCycle ? 'current' : 'outdated';
       const current = node('span', item.release.latest?.name || item.release.name, `version-badge ${state}`);
       current.title = expired ? 'Última versión del ciclo seguido: sin soporte' : state === 'current' ? 'Última versión del ciclo seguido: actualizado' : state === 'outdated' ? 'Última versión del ciclo seguido: hay un ciclo más reciente' : 'Última versión del ciclo seguido: ciclo más reciente desconocido';
-      const latestVersion = item.latestVersion || (item.latestCycle === item.release.name ? item.release.latest?.name : item.newer?.name === item.latestCycle ? item.newer.latest : null) || item.latestCycle;
+      const latestVersion = item.latestVersion || (item.latestCycle === item.release.name ? item.release.latest?.name : item.newer?.name === item.latestCycle ? item.newer?.latest : null) || item.latestCycle;
       let latestUrl;
       try {
         const url = new URL(item.latestLink);
