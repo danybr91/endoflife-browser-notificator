@@ -15,3 +15,5 @@ npm run build
 ```
 
 En Firefox, abre `about:debugging#/runtime/this-firefox`, selecciona **Cargar complemento temporal** y abre `dist/firefox/manifest.json`. En Chrome, abre `chrome://extensions`, activa **Modo de desarrollador** y selecciona **Cargar extensión sin empaquetar** con la carpeta `dist/chrome`.
+
+El icono procede de [endoflife.date](https://github.com/endoflife-date/endoflife.date); su logotipo adapta una obra de David Abián y Serhio Magpie. Licencia: `src/assets/icons/ENDOFLIFE-LICENSE`.
