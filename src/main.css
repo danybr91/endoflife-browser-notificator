@@ -22,3 +22,7 @@
 .lifecycle-segment.warning{background:#d39c22}.lifecycle-marker.warning{background:#d39c22;box-shadow:0 0 0 1px #d39c22}
 
 .settings-divider{height:0;margin:0 0 16px;border:0;border-top:1px solid var(--border)}#settings-page h2,#settings-page h3{margin:0 0 10px;font-size:17px;font-weight:600}#settings-page h3{margin-top:24px}.credits{margin:8px 0;color:var(--muted);font-size:12px}.credits a{color:var(--accent)}
+
+#message{display:flex;align-items:center;gap:10px}#message[hidden]{display:none}#message-text{flex:1}#message-close{flex:none;min-height:26px;width:26px;border:0;padding:0;font-size:19px;line-height:1}
+
+#message-close,#message-close:hover{border:0;background:transparent;box-shadow:none}
