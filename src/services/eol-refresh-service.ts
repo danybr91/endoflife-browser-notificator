@@ -116,5 +116,8 @@ export async function badge(products: Product[], settings: Settings): Promise<vo
   const text = total ? String(total) : '';
   await api.action.setBadgeText({ text });
   await api.action.setTitle({ title: `Fin de soporte: ${expired} sin soporte, ${upcoming} próximos a caducar` });
-  if (text) await api.action.setBadgeBackgroundColor({ color: expired ? '#a33a36' : '#946400' });
+  if (text) {
+    await api.action.setBadgeBackgroundColor({ color: expired ? '#a33a36' : '#ffca28' });
+    await api.action.setBadgeTextColor({ color: expired ? '#ffffff' : '#000000' });
+  }
 }
