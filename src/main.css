@@ -12,3 +12,5 @@
 .item{border-left:3px solid transparent;padding-left:9px}.item.alert-danger{border-left-color:var(--danger);background:color-mix(in srgb,var(--danger) 7%,var(--surface))}.item.alert-warning{border-left-color:#c68a0b;background:color-mix(in srgb,#d89c24 10%,var(--surface))}
 
 .item-head button:has(.pencil){color:#946400}.item-head button:has(.trash){color:var(--danger)}.item-head button:last-child{margin-right:6px}@media(prefers-color-scheme:dark){.item-head button:has(.pencil){color:#e2b75a}}
+
+#list-page{padding:0}#list-page .filters{padding:12px 14px 10px}#list-page .item{padding-left:14px;padding-right:14px}
