@@ -1,6 +1,6 @@
 const api = globalThis.browser || globalThis.chrome;
 const $ = id => document.getElementById(id);
-const defaults = { interval: 24, days: 30, notifications: true };
+const defaults = { interval: 24, days: 30, notifications: true, scale: 'shared' };
 let products = [], settings = defaults, catalog = null, selected = null, editing = null, searchTimer;
 const send = async message => { const response = await api.runtime.sendMessage(message); if (response?.error) throw new Error(response.error); return response.result; };
 function showMessage(message, error = false) { $('message').textContent = message; $('message').className = error ? 'error' : ''; $('message').hidden = !message; }

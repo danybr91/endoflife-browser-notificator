@@ -16,3 +16,7 @@
 #list-page{padding:0}#list-page .filters{padding:12px 14px 10px}#list-page .item{padding-left:14px;padding-right:14px}
 
 #list .item:last-child{border-bottom:0}
+
+#settings-page h2{margin-top:0}.credits{margin:24px 0 0;color:var(--muted);font-size:12px}.credits a{color:var(--accent)}
+
+.lifecycle-segment.warning{background:#d39c22}.lifecycle-marker.warning{background:#d39c22;box-shadow:0 0 0 1px #d39c22}

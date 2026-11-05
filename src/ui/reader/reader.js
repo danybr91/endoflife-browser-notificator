@@ -46,7 +46,7 @@ function render() {
       let status = 'Fecha de fin de soporte desconocida', kind = '';
       if (days !== null) { status = days < 0 ? `Sin soporte desde ${release.eolFrom}` : days === 0 ? 'El soporte termina hoy' : `Fin de soporte en ${days} días · ${release.eolFrom}`; kind = days < 0 ? 'expired' : days <= settings.days ? 'soon' : ''; }
       else if (release.isEol === true) { status = 'Sin soporte · fecha desconocida'; kind = 'expired'; }
-      row.append(lifecycle(item, status, scale));
+      row.append(lifecycle(item, status, settings.scale === 'individual' ? lifecycleScale([item]) : scale));
     } else row.append(node('div', 'Pendiente de actualización', 'meta'));
     if (item.error) row.append(node('div', `${item.error}. Se muestran los últimos datos disponibles.`, 'meta'));
     list.append(row);

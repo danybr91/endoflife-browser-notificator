@@ -6,7 +6,9 @@ function lifecycleScale(items) {
     return { start, end: Number.isFinite(extendedEnd) && extendedEnd > end ? extendedEnd : end, valid: Number.isFinite(start) && Number.isFinite(end) && end > start };
   }).filter(range => range.valid);
   if (!ranges.length) return null;
-  return { start: Math.min(...ranges.map(range => range.start)), end: Math.max(...ranges.map(range => range.end)) };
+  const start = Math.min(...ranges.map(range => range.start));
+  const end = Math.max(...ranges.map(range => range.end));
+  return { start, end: end + (end - start) * 0.05 };
 }
 function lifecycle(item, status, scale) {
   const release = item.release;
@@ -36,18 +38,25 @@ function lifecycle(item, status, scale) {
     return container;
   }
 
+  const warning = Math.max(0, Number(settings.days) || 0) * 86400000;
   const boundaries = [scale.start, start, end, finish, scale.end];
+  if (warning) boundaries.push(Math.max(start, end - warning));
+  if (warning && finish > end) boundaries.push(Math.max(end, finish - warning));
   if (Number.isFinite(activeEnd) && activeEnd > start && activeEnd < end) boundaries.push(activeEnd);
   const points = [...new Set(boundaries)].sort((a, b) => a - b);
   const track = node('div', '', 'lifecycle-track');
   track.setAttribute('role', 'img');
   track.setAttribute('aria-label', `Ciclo desde ${release.releaseDate} hasta ${finish === extendedEnd ? release.eoesFrom : release.eolFrom}. ${status}`);
-  const phaseAt = time => time < start || time >= finish ? 'empty' : time >= end ? 'extended' : Number.isFinite(activeEnd) && time >= activeEnd ? 'security' : 'active';
+  const phaseAt = time => {
+    if (time < start || time >= finish) return 'empty';
+    if (warning && (time < end ? time >= end - warning : time >= finish - warning)) return 'warning';
+    return time >= end ? 'extended' : Number.isFinite(activeEnd) && time >= activeEnd ? 'security' : 'active';
+  };
   for (let i = 0; i < points.length - 1; i++) {
     const from = points[i], to = points[i + 1];
     const phase = phaseAt(from);
     const segment = node('span', '', `lifecycle-segment ${phase}`);
-    segment.title = { active: 'Soporte activo', security: 'Soporte de seguridad', extended: 'Soporte extendido', empty: 'Fuera del ciclo' }[phase];
+    segment.title = { active: 'Soporte activo', security: 'Soporte de seguridad', extended: 'Soporte extendido', warning: 'Zona de aviso', empty: 'Fuera del ciclo' }[phase];
     segment.style.width = `${(to - from) / (scale.end - scale.start) * 100}%`;
     track.append(segment);
   }
