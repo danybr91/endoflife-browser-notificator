@@ -14,6 +14,31 @@ Requisitos: Node.js y npm. Instala las dependencias de compilación con `npm ci`
 npm run build
 ```
 
+El build limpia las salidas anteriores, comprueba los tipos y genera Firefox en `dist/firefox` y Chrome en `dist/chrome`.
+
+Para borrar las salidas generadas sin compilar:
+
+```sh
+npm run clean
+```
+
+Para compilar ambas versiones y crear sus archivos ZIP:
+
+```sh
+npm run package
+```
+
+Los paquetes aparecen en `dist/packages` como `eol-notificator-firefox-v<versión>.zip` y `eol-notificator-chrome-v<versión>.zip`.
+
+## Versionado
+
+Consulta la versión actual o actualiza `manifest.json` y la versión de **Acerca de** a la vez:
+
+```sh
+npm run set-version
+npm run set-version -- 1.0.1
+```
+
 En Firefox, abre `about:debugging#/runtime/this-firefox`, selecciona **Cargar complemento temporal** y abre `dist/firefox/manifest.json`. En Chrome, abre `chrome://extensions`, activa **Modo de desarrollador** y selecciona **Cargar extensión sin empaquetar** con la carpeta `dist/chrome`.
 
 El icono procede de [endoflife.date](https://github.com/endoflife-date/endoflife.date); su logotipo adapta una obra de David Abián y Serhio Magpie. Licencia: `src/assets/icons/ENDOFLIFE-LICENSE`.

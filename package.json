@@ -2,7 +2,10 @@
   "name": "eol-notificator",
   "private": true,
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "clean": "node scripts/clean.mjs",
+    "set-version": "node scripts/set-version.mjs"
   },
   "devDependencies": {
     "esbuild": "0.27.2",

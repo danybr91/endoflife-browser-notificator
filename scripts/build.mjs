@@ -1,6 +1,15 @@
 import { build } from 'esbuild';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+process.chdir(projectRoot);
+
+const clean = spawnSync(process.execPath, ['scripts/clean.mjs'], { cwd: projectRoot, stdio: 'inherit' });
+if (clean.error) throw clean.error;
+if (clean.status !== 0) process.exit(clean.status ?? 1);
 
 const typecheck = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit'], { stdio: 'inherit' });
 if (typecheck.error) throw typecheck.error;
