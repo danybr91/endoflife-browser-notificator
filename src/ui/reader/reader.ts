@@ -1,9 +1,11 @@
-import type { Product } from '../../models/product';
+import type { Product, ProductGroup } from '../../models/product';
 import { api } from '../../services/webextension';
 import { $, appState, daysUntil, iconButton, node, send, showMessage } from '../shared-context';
 import { lifecycle, lifecycleScale } from './lifecycle';
 import type { LifecycleScale } from './lifecycle';
 import { edit } from '../settings/products/form/form';
+
+const openGroups = new Set<string>();
 
 function productLink(item: Product): HTMLAnchorElement {
   const link = node('a', item.name) as HTMLAnchorElement;
@@ -147,6 +149,16 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
     })
   );
   row.append(head);
+  const group = document.createElement('select');
+  group.setAttribute('aria-label', `Grupo de ${item.name}`);
+  group.add(new Option('Sin grupo', ''));
+  for (const entry of appState.groups) group.add(new Option(entry.name, entry.id));
+  group.value = item.groupId || '';
+  group.addEventListener('change', async () => {
+    item.groupId = group.value || undefined;
+    await api.storage.local.set({ products: appState.products });
+  });
+  row.append(group);
   if (item.release) {
     const itemScale = appState.settings.scale === 'individual' ? lifecycleScale([item]) : scale;
     row.append(lifecycle(item, itemScale!));
@@ -159,11 +171,52 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
   return row;
 }
 
+export async function addGroup(parentId?: string): Promise<void> {
+  const name = prompt('Nombre del grupo:')?.trim();
+  if (!name) return;
+  appState.groups.push({ id: crypto.randomUUID(), name, parentId });
+  await api.storage.local.set({ groups: appState.groups });
+}
+
+function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale | null): HTMLElement {
+  const details = document.createElement('details');
+  details.className = 'product-group';
+  details.open = openGroups.has(group.id);
+  details.addEventListener('toggle', () => {
+    if (details.open) openGroups.add(group.id);
+    else openGroups.delete(group.id);
+  });
+  const summary = document.createElement('summary');
+  summary.append(node('strong', group.name));
+  const descendants = (id: string): string[] => [id, ...appState.groups.filter((entry) => entry.parentId === id).flatMap((entry) => descendants(entry.id))];
+  const ids = descendants(group.id);
+  const alerts = items.filter((item) => ids.includes(item.groupId || '') && (!item.release || releaseState(item) !== 'current'));
+  if (alerts.length) summary.append(node('span', alerts.map((item) => item.name).join(', '), 'group-alerts'));
+  details.append(summary);
+  const actions = node('div', '', 'group-actions');
+  const add = node('button', 'Añadir subgrupo') as HTMLButtonElement;
+  add.type = 'button';
+  add.addEventListener('click', () => addGroup(group.id));
+  const remove = node('button', 'Eliminar grupo') as HTMLButtonElement;
+  remove.type = 'button';
+  remove.addEventListener('click', async () => {
+    if (!confirm(`¿Eliminar el grupo ${group.name}? Sus elementos se conservarán.`)) return;
+    appState.groups = appState.groups.filter((entry) => entry.id !== group.id).map((entry) => entry.parentId === group.id ? { ...entry, parentId: group.parentId } : entry);
+    appState.products = appState.products.map((item) => item.groupId === group.id ? { ...item, groupId: group.parentId } : item);
+    await api.storage.local.set({ groups: appState.groups, products: appState.products });
+  });
+  actions.append(add, remove);
+  details.append(actions);
+  details.append(...items.filter((item) => item.groupId === group.id).map((item) => itemRow(item, scale)));
+  details.append(...appState.groups.filter((entry) => entry.parentId === group.id).map((entry) => groupRow(entry, items, scale)));
+  return details;
+}
+
 export function render(): void {
   const list = $('list');
   list.replaceChildren();
   const items = visibleProducts();
-  if (!items.length) {
+  if (!items.length && !appState.groups.length) {
     const message = appState.products.length
       ? 'No hay resultados para esta búsqueda.'
       : 'Añade software para consultar su fin de soporte.';
@@ -171,12 +224,14 @@ export function render(): void {
     return;
   }
   const scale = lifecycleScale(items);
-  list.append(...items.map((item) => itemRow(item, scale)));
+  list.append(...items.filter((item) => !appState.groups.some((group) => group.id === item.groupId)).map((item) => itemRow(item, scale)));
+  list.append(...appState.groups.filter((group) => !group.parentId).map((group) => groupRow(group, items, scale)));
 }
 
 export async function load(): Promise<void> {
-  const data = await api.storage.local.get(['products', 'settings', 'lastUpdated', 'refreshErrors', 'sortOrder']);
+  const data = await api.storage.local.get(['products', 'groups', 'settings', 'lastUpdated', 'refreshErrors', 'sortOrder']);
   appState.products = Array.isArray(data.products) ? data.products : [];
+  appState.groups = Array.isArray(data.groups) ? data.groups : [];
   ($('sort') as HTMLSelectElement).value = ['date', 'name', 'custom'].includes(data.sortOrder) ? data.sortOrder : 'date';
   appState.settings = { ...appState.settings, ...data.settings };
   $('updated').textContent = data.lastUpdated ? `Actualizado ${new Date(data.lastUpdated).toLocaleString()}` : 'Sin actualizar';

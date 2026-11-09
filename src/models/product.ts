@@ -11,6 +11,7 @@ export type EolRelease = {
 
 export type Product = {
   id: string;
+  groupId?: string;
   slug: string;
   name: string;
   cycle: string;
@@ -22,6 +23,8 @@ export type Product = {
   noticeKey?: string;
   error?: string;
 };
+
+export type ProductGroup = { id: string; name: string; parentId?: string };
 
 export type ProductCatalogEntry = {
   name: string;

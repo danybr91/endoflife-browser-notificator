@@ -20,7 +20,8 @@ function openImporter(): void {
 export function initializeBackupSettings(): void {
   $('export').addEventListener('click', () => {
     const backup = {
-      products: appState.products.map(({ id, slug, name, cycle }) => ({ id, slug, name, cycle })),
+      products: appState.products.map(({ id, slug, name, cycle, groupId }) => ({ id, slug, name, cycle, groupId })),
+      groups: appState.groups,
       settings: appState.settings
     };
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));

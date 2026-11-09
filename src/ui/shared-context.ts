@@ -1,4 +1,4 @@
-import type { Product, ProductCatalogEntry } from '../models/product';
+import type { Product, ProductCatalogEntry, ProductGroup } from '../models/product';
 import { DEFAULT_SETTINGS, type Settings } from '../models/settings';
 import { api } from '../services/webextension';
 
@@ -6,6 +6,7 @@ export const defaults = DEFAULT_SETTINGS;
 
 export const appState: {
   products: Product[];
+  groups: ProductGroup[];
   settings: Settings;
   catalog: Array<ProductCatalogEntry | string> | null;
   selected: ProductCatalogEntry | null;
@@ -13,6 +14,7 @@ export const appState: {
   searchTimer: ReturnType<typeof setTimeout> | null;
 } = {
   products: [],
+  groups: [],
   settings: defaults,
   catalog: null,
   selected: null,

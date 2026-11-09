@@ -104,6 +104,7 @@ export function initializeProductForm(): void {
     }
     const item: Product = {
       id: editing?.id || crypto.randomUUID(),
+      groupId: editing?.groupId,
       slug: selected.name,
       name: selected.label || selected.name,
       cycle

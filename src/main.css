@@ -227,6 +227,26 @@ select {
   cursor: grab;
 }
 
+.product-group {
+  border-bottom: 1px solid var(--border);
+  padding-left: 14px;
+}
+
+.product-group summary {
+  padding: 12px 14px 12px 0;
+  cursor: pointer;
+}
+
+.group-alerts {
+  margin-left: 8px;
+  color: var(--danger);
+}
+
+.group-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .item-head strong {
   font-size: 14px;
   flex: 1;

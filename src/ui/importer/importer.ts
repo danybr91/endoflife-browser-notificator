@@ -1,4 +1,4 @@
-import type { Product } from '../../models/product';
+import type { Product, ProductGroup } from '../../models/product';
 import { DEFAULT_SETTINGS, type Settings } from '../../models/settings';
 import { api } from '../../services/webextension';
 
@@ -15,10 +15,31 @@ function parseProducts(data: any): Product[] {
   }
   return data.products.map((product: Product) => ({
     id: crypto.randomUUID(),
+    groupId: product.groupId,
     slug: product.slug,
     name: product.name,
     cycle: product.cycle
   }));
+}
+
+function parseGroups(data: any): ProductGroup[] {
+  if (data.groups === undefined) return [];
+  if (!Array.isArray(data.groups) || !data.groups.every((group: any) => group && typeof group.id === 'string' && group.id && typeof group.name === 'string' && (!group.parentId || typeof group.parentId === 'string'))) {
+    throw new Error('El archivo no contiene una lista de grupos válida.');
+  }
+  const groups: ProductGroup[] = data.groups.map(({ id, name, parentId }: ProductGroup) => ({ id, name, parentId }));
+  const ids = new Set(groups.map((group) => group.id));
+  if (ids.size !== groups.length) throw new Error('Hay grupos duplicados.');
+  for (const group of groups) {
+    const visited = new Set([group.id]);
+    let parent = group.parentId;
+    while (parent) {
+      if (!ids.has(parent) || visited.has(parent)) throw new Error('La jerarquía de grupos no es válida.');
+      visited.add(parent);
+      parent = groups.find((entry) => entry.id === parent)?.parentId;
+    }
+  }
+  return groups;
 }
 
 function parseSettings(source: any): Settings {
@@ -41,9 +62,13 @@ async function importFile(file: File, input: HTMLInputElement, selectButton: HTM
     const data = JSON.parse(await file.text());
     $('import-status').textContent = 'Validando el archivo…';
     const products = parseProducts(data);
+    const groups = parseGroups(data);
+    if (products.some((product) => product.groupId && !groups.some((group) => group.id === product.groupId))) {
+      throw new Error('Un producto pertenece a un grupo inexistente.');
+    }
     const settings = parseSettings(data.settings || {});
     $('import-status').textContent = 'Guardando la configuración…';
-    await api.storage.local.set({ products, settings });
+    await api.storage.local.set({ products, groups, settings });
     $('import-product-count').textContent = String(products.length);
     $('import-progress').hidden = true;
     $('import-status').textContent = 'La configuración se importó correctamente.';

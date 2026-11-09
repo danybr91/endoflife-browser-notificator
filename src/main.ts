@@ -2,7 +2,7 @@ import { api } from './services/webextension';
 import { initializeBackupSettings } from './ui/settings/backup/backup';
 import { initializeGeneralSettings } from './ui/settings/general/general-settings';
 import { initializeProductForm } from './ui/settings/products/form/form';
-import { doRefresh, load, render } from './ui/reader/reader';
+import { addGroup, doRefresh, load, render } from './ui/reader/reader';
 import { $, initializeSharedContext, page, showMessage } from './ui/shared-context';
 
 initializeSharedContext();
@@ -13,6 +13,7 @@ initializeBackupSettings();
 $('back').addEventListener('click', () => page('list'));
 $('cancel').addEventListener('click', () => page('list'));
 $('refresh').addEventListener('click', doRefresh);
+$('add-group').addEventListener('click', () => addGroup());
 $('search').addEventListener('input', render);
 $('sort').addEventListener('change', () => {
   void api.storage.local.set({ sortOrder: ($('sort') as HTMLSelectElement).value });
@@ -27,7 +28,7 @@ if (location.search.includes('tab=1')) {
 }
 
 api.storage.onChanged.addListener((changes: Record<string, unknown>, area: string) => {
-  if (area === 'local' && (changes.products || changes.settings || changes.lastUpdated)) {
+  if (area === 'local' && (changes.products || changes.groups || changes.settings || changes.lastUpdated)) {
     void load();
   }
 });
