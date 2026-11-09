@@ -172,6 +172,9 @@ export function lifecycle(item: Product, scale: LifecycleScale): HTMLElement {
   }));
   const summary = periods.map((period) => period.text).join('\n');
   const container = node('div', '', 'lifecycle');
+  if (daysUntil(release.releaseDate) !== null) {
+    container.append(node('div', `Lanzamiento: ${release.releaseDate}`, 'meta'));
+  }
   for (const period of periods) {
     container.append(node('div', period.text, `lifecycle-label ${period.color}`));
   }
