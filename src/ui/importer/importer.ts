@@ -49,7 +49,8 @@ function parseSettings(source: any): Settings {
     days: Number.isInteger(source.days) && source.days >= 0 && source.days <= 3650 ? source.days : DEFAULT_SETTINGS.days,
     notifications: typeof source.notifications === 'boolean' ? source.notifications : DEFAULT_SETTINGS.notifications,
     scale: ['shared', 'individual'].includes(source.scale) ? source.scale : DEFAULT_SETTINGS.scale,
-    dateFormat: ['dd/mm/yyyy', 'mm/dd/yyyy', 'yyyy-mm-dd'].includes(source.dateFormat) ? source.dateFormat : DEFAULT_SETTINGS.dateFormat
+    dateFormat: ['dd/mm/yyyy', 'mm/dd/yyyy', 'yyyy-mm-dd'].includes(source.dateFormat) ? source.dateFormat : DEFAULT_SETTINGS.dateFormat,
+    showGroups: typeof source.showGroups === 'boolean' ? source.showGroups : DEFAULT_SETTINGS.showGroups
   };
 }
 

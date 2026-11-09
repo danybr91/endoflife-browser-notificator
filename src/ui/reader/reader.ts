@@ -238,7 +238,7 @@ export function render(): void {
     return;
   }
   const scale = lifecycleScale(items);
-  if (filter !== 'all') {
+  if (filter !== 'all' || !appState.settings.showGroups) {
     list.append(...items.map((item) => itemRow(item, scale, false)));
     return;
   }
@@ -257,6 +257,7 @@ export async function load(): Promise<void> {
   }
   ($('sort') as HTMLSelectElement).value = ['date', 'name', 'custom'].includes(data.sortOrder) ? data.sortOrder : 'date';
   appState.settings = { ...appState.settings, ...data.settings };
+  $('show-groups').setAttribute('aria-pressed', String(appState.settings.showGroups));
   const updated = data.lastUpdated ? new Date(data.lastUpdated) : null;
   const date = updated ? `${updated.getFullYear()}-${String(updated.getMonth() + 1).padStart(2, '0')}-${String(updated.getDate()).padStart(2, '0')}` : '';
   const updatedText = updated ? `${formatDate(date)} ${updated.toLocaleTimeString()}` : '';

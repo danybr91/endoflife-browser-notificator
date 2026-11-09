@@ -4,6 +4,7 @@ export type Settings = {
   notifications: boolean;
   scale: 'shared' | 'individual';
   dateFormat: 'dd/mm/yyyy' | 'mm/dd/yyyy' | 'yyyy-mm-dd';
+  showGroups: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -11,5 +12,6 @@ export const DEFAULT_SETTINGS: Settings = {
   days: 30,
   notifications: true,
   scale: 'shared',
-  dateFormat: 'dd/mm/yyyy'
+  dateFormat: 'dd/mm/yyyy',
+  showGroups: true
 };

@@ -225,11 +225,16 @@ select {
   --url: url(assets/icons/bell.svg);
 }
 
+.groups {
+  --url: url(assets/icons/folder.svg);
+}
+
 .circle-x {
   --url: url(assets/icons/circle-x.svg);
 }
 
-#alerts-only:not([data-state="all"]) {
+#alerts-only:not([data-state="all"]),
+#show-groups[aria-pressed="true"] {
   background: var(--soft);
   color: var(--accent);
   border-color: var(--accent);

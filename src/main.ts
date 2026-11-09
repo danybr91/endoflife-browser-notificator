@@ -3,7 +3,7 @@ import { initializeBackupSettings } from './ui/settings/backup/backup';
 import { initializeGeneralSettings } from './ui/settings/general/general-settings';
 import { initializeProductForm } from './ui/settings/products/form/form';
 import { doRefresh, load, render } from './ui/reader/reader';
-import { $, initializeSharedContext, page, showMessage } from './ui/shared-context';
+import { $, appState, initializeSharedContext, page, showMessage } from './ui/shared-context';
 
 initializeSharedContext();
 initializeProductForm();
@@ -14,6 +14,14 @@ $('back').addEventListener('click', () => page('list'));
 $('cancel').addEventListener('click', () => page('list'));
 $('refresh').addEventListener('click', doRefresh);
 $('search').addEventListener('input', render);
+$('show-groups').addEventListener('click', async () => {
+  const stored = await api.storage.local.get('settings');
+  const settings = { ...appState.settings, ...stored.settings, showGroups: !appState.settings.showGroups };
+  appState.settings = settings;
+  $('show-groups').setAttribute('aria-pressed', String(settings.showGroups));
+  render();
+  await api.storage.local.set({ settings });
+});
 $('alerts-only').addEventListener('click', () => {
   const button = $('alerts-only');
   const states = ['all', 'soon', 'expired'];
