@@ -8,6 +8,12 @@ import { edit } from '../settings/products/form/form';
 
 const openGroups = new Set<string>();
 
+function groupMembers(groupId: string): Product[] {
+  const descendants = (id: string): string[] => [id, ...appState.groups.filter((entry) => entry.parentId === id).flatMap((entry) => descendants(entry.id))];
+  const ids = descendants(groupId);
+  return appState.products.filter((item) => ids.includes(item.groupId || ''));
+}
+
 function productLink(item: Product): HTMLAnchorElement {
   const link = node('a', item.name) as HTMLAnchorElement;
   link.href = `https://endoflife.date/${encodeURIComponent(item.slug)}`;
@@ -197,17 +203,28 @@ function groupRow(group: ProductGroup, items: Product[], groups: ProductGroup[],
     await api.storage.local.set({ products: appState.products, groups: appState.groups });
   });
   summary.append(node('strong', group.name));
-  const descendants = (id: string): string[] => [id, ...appState.groups.filter((entry) => entry.parentId === id).flatMap((entry) => descendants(entry.id))];
-  const ids = descendants(group.id);
-  const members = appState.products.filter((item) => ids.includes(item.groupId || ''));
+  const members = groupMembers(group.id);
   for (const [state, label] of [['soon', 'próximos a caducar'], ['expired', 'caducados']] as const) {
     const count = members.filter((item) => supportState(item) === state).length;
     if (count) summary.append(node('span', `${count} ${label}`, `version-badge ${state === 'soon' ? 'outdated' : 'expired'} group-count`));
   }
   details.append(summary);
-  details.append(...items.filter((item) => item.groupId === group.id).map((item) => itemRow(item, scale)));
-  details.append(...groups.filter((entry) => entry.parentId === group.id).map((entry) => groupRow(entry, items, groups, scale)));
+  details.append(...groupContents(group.id, items, groups, scale));
   return details;
+}
+
+function groupContents(parentId: string | undefined, items: Product[], groups: ProductGroup[], scale: LifecycleScale | null): HTMLElement[] {
+  const products = items.filter((item) => parentId ? item.groupId === parentId : !appState.groups.some((group) => group.id === item.groupId));
+  const children = groups.filter((group) => group.parentId === parentId);
+  const entries = [
+    ...products.map((item) => ({ date: daysUntil(item.release?.eolFrom) ?? Infinity, render: () => itemRow(item, scale) })),
+    ...children.map((group) => ({
+      date: Math.min(...groupMembers(group.id).map((item) => daysUntil(item.release?.eolFrom) ?? Infinity)),
+      render: () => groupRow(group, items, groups, scale)
+    }))
+  ];
+  if ($<HTMLSelectElement>('sort').value === 'date') entries.sort((a, b) => a.date - b.date);
+  return entries.map((entry) => entry.render());
 }
 
 $('list').addEventListener('dragover', (event) => {
@@ -243,8 +260,7 @@ export function render(): void {
     return;
   }
   const groups = populatedGroups(appState.groups, items);
-  list.append(...items.filter((item) => !appState.groups.some((group) => group.id === item.groupId)).map((item) => itemRow(item, scale)));
-  list.append(...groups.filter((group) => !group.parentId).map((group) => groupRow(group, items, groups, scale)));
+  list.append(...groupContents(undefined, items, groups, scale));
 }
 
 export async function load(): Promise<void> {
