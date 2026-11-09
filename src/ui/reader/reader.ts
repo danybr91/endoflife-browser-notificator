@@ -15,12 +15,35 @@ function productLink(item: Product): HTMLAnchorElement {
 
 function visibleProducts(): Product[] {
   const query = ($('search') as HTMLInputElement).value.trim().toLocaleLowerCase();
-  const sortByName = ($('sort') as HTMLSelectElement).value === 'name';
+  const sort = ($('sort') as HTMLSelectElement).value;
   return appState.products
     .filter((item) => `${item.name} ${item.cycle || ''}`.toLocaleLowerCase().includes(query))
-    .sort((a, b) => sortByName
+    .sort((a, b) => sort === 'custom' ? 0 : sort === 'name'
       ? a.name.localeCompare(b.name)
       : (daysUntil(a.release?.eolFrom) ?? Infinity) - (daysUntil(b.release?.eolFrom) ?? Infinity));
+}
+
+function enableReordering(row: HTMLElement, item: Product): void {
+  const handle = node('span', '⋮⋮', 'drag-handle');
+  handle.draggable = true;
+  handle.title = `Arrastrar ${item.name} para reordenar`;
+  handle.addEventListener('dragstart', (event) => {
+    event.dataTransfer?.setData('text/plain', item.id);
+  });
+  row.addEventListener('dragover', (event) => event.preventDefault());
+  row.addEventListener('drop', async (event) => {
+    event.preventDefault();
+    const id = event.dataTransfer?.getData('text/plain');
+    const from = appState.products.findIndex((product) => product.id === id);
+    const to = appState.products.findIndex((product) => product.id === item.id);
+    if (from < 0 || to < 0 || from === to) return;
+    const [product] = appState.products.splice(from, 1);
+    appState.products.splice(to, 0, product);
+    ($('sort') as HTMLSelectElement).value = 'custom';
+    await api.storage.local.set({ products: appState.products, sortOrder: 'custom' });
+    render();
+  });
+  row.prepend(handle);
 }
 
 function releaseState(item: Product): 'expired' | 'unknown' | 'current' | 'outdated' {
@@ -110,6 +133,7 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
   const expired = item.release && (item.release.isEol === true || (days !== null && days < 0));
   const warning = item.release && !expired && days !== null && days <= appState.settings.days;
   const row = node('article', '', expired ? 'item alert-danger' : warning ? 'item alert-warning' : 'item');
+  enableReordering(row, item);
   const head = node('div', '', 'item-head');
   head.append(
     itemHeading(item),
@@ -151,8 +175,9 @@ export function render(): void {
 }
 
 export async function load(): Promise<void> {
-  const data = await api.storage.local.get(['products', 'settings', 'lastUpdated', 'refreshErrors']);
+  const data = await api.storage.local.get(['products', 'settings', 'lastUpdated', 'refreshErrors', 'sortOrder']);
   appState.products = Array.isArray(data.products) ? data.products : [];
+  ($('sort') as HTMLSelectElement).value = ['date', 'name', 'custom'].includes(data.sortOrder) ? data.sortOrder : 'date';
   appState.settings = { ...appState.settings, ...data.settings };
   $('updated').textContent = data.lastUpdated ? `Actualizado ${new Date(data.lastUpdated).toLocaleString()}` : 'Sin actualizar';
   $('updated').title = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : '';

@@ -14,7 +14,10 @@ $('back').addEventListener('click', () => page('list'));
 $('cancel').addEventListener('click', () => page('list'));
 $('refresh').addEventListener('click', doRefresh);
 $('search').addEventListener('input', render);
-$('sort').addEventListener('change', render);
+$('sort').addEventListener('change', () => {
+  void api.storage.local.set({ sortOrder: ($('sort') as HTMLSelectElement).value });
+  render();
+});
 $('open').addEventListener('click', () => {
   api.tabs.create({ url: `${api.runtime.getURL('src/main.html')}?tab=1` });
 });

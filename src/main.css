@@ -220,6 +220,13 @@ select {
   gap: 6px;
 }
 
+.drag-handle {
+  float: left;
+  margin: 6px 6px 0 0;
+  color: var(--muted);
+  cursor: grab;
+}
+
 .item-head strong {
   font-size: 14px;
   flex: 1;
