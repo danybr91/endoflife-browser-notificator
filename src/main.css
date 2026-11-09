@@ -158,6 +158,18 @@ a:focus-visible {
   --url: url(assets/icons/refresh-cw.svg);
 }
 
+#refresh.is-refreshing .icon {
+  animation: refresh-spin .9s linear infinite;
+}
+
+@keyframes refresh-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #refresh.is-refreshing .icon { animation-duration: 2.4s; }
+}
+
 .settings {
   --url: url(assets/icons/settings.svg);
 }

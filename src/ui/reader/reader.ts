@@ -286,8 +286,13 @@ export async function load(): Promise<void> {
 }
 
 export async function doRefresh(): Promise<void> {
-  ($('refresh') as HTMLButtonElement).disabled = true;
-  showMessage('Actualizando…');
+  const button = $<HTMLButtonElement>('refresh');
+  button.disabled = true;
+  button.classList.add('is-refreshing');
+  button.setAttribute('aria-busy', 'true');
+  button.setAttribute('aria-label', 'Actualizando');
+  button.title = 'Actualizando';
+  showMessage('');
   try {
     const result = await send({ type: 'refresh' });
     await load();
@@ -298,6 +303,10 @@ export async function doRefresh(): Promise<void> {
   } catch {
     showMessage('No se pudo actualizar. Comprueba la conexión.', true);
   } finally {
-    ($('refresh') as HTMLButtonElement).disabled = false;
+    button.disabled = false;
+    button.classList.remove('is-refreshing');
+    button.setAttribute('aria-busy', 'false');
+    button.setAttribute('aria-label', 'Actualizar');
+    button.title = 'Actualizar';
   }
 }
