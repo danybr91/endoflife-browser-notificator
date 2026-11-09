@@ -1,4 +1,5 @@
 import type { Product, ProductGroup } from '../../models/product';
+import { populatedGroups } from '../../models/product';
 import { DEFAULT_SETTINGS, type Settings } from '../../models/settings';
 import { api } from '../../services/webextension';
 
@@ -68,7 +69,7 @@ async function importFile(file: File, input: HTMLInputElement, selectButton: HTM
     }
     const settings = parseSettings(data.settings || {});
     $('import-status').textContent = 'Guardando la configuración…';
-    await api.storage.local.set({ products, groups, settings });
+    await api.storage.local.set({ products, groups: populatedGroups(groups, products), settings });
     $('import-product-count').textContent = String(products.length);
     $('import-progress').hidden = true;
     $('import-status').textContent = 'La configuración se importó correctamente.';

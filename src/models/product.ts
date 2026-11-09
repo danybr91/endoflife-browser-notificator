@@ -26,6 +26,19 @@ export type Product = {
 
 export type ProductGroup = { id: string; name: string; parentId?: string };
 
+export function populatedGroups(groups: ProductGroup[], products: Product[]): ProductGroup[] {
+  const byId = new Map(groups.map((group) => [group.id, group]));
+  const used = new Set<string>();
+  for (const product of products) {
+    let id = product.groupId;
+    while (id && byId.has(id) && !used.has(id)) {
+      used.add(id);
+      id = byId.get(id)?.parentId;
+    }
+  }
+  return groups.filter((group) => used.has(group.id));
+}
+
 export type ProductCatalogEntry = {
   name: string;
   label?: string;

@@ -1,4 +1,5 @@
 import type { Product, ProductCatalogEntry } from '../../../../models/product';
+import { populatedGroups } from '../../../../models/product';
 import { api } from '../../../../services/webextension';
 import { $, appState, node, page, send, showMessage } from '../../../shared-context';
 import { doRefresh } from '../../../reader/reader';
@@ -169,6 +170,7 @@ export function initializeProductForm(): void {
     appState.products = editing
       ? appState.products.map((product) => product.id === editing.id ? item : product)
       : [...appState.products, item];
+    appState.groups = populatedGroups(appState.groups, appState.products);
     await api.storage.local.set({ products: appState.products, groups: appState.groups });
     page('list');
     await doRefresh();

@@ -1,4 +1,5 @@
 import type { Product, ProductGroup } from '../../models/product';
+import { populatedGroups } from '../../models/product';
 import { api } from '../../services/webextension';
 import { $, appState, daysUntil, iconButton, node, send, showMessage } from '../shared-context';
 import { lifecycle, lifecycleScale } from './lifecycle';
@@ -145,7 +146,8 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
         return;
       }
       appState.products = appState.products.filter((product) => product.id !== item.id);
-      await api.storage.local.set({ products: appState.products });
+      appState.groups = populatedGroups(appState.groups, appState.products);
+      await api.storage.local.set({ products: appState.products, groups: appState.groups });
     })
   );
   row.append(head);
@@ -183,7 +185,8 @@ function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale |
     if (!item || item.groupId === group.id) return;
     item.groupId = group.id;
     openGroups.add(group.id);
-    await api.storage.local.set({ products: appState.products });
+    appState.groups = populatedGroups(appState.groups, appState.products);
+    await api.storage.local.set({ products: appState.products, groups: appState.groups });
   });
   summary.append(node('strong', group.name));
   const descendants = (id: string): string[] => [id, ...appState.groups.filter((entry) => entry.parentId === id).flatMap((entry) => descendants(entry.id))];
@@ -215,7 +218,11 @@ export function render(): void {
 export async function load(): Promise<void> {
   const data = await api.storage.local.get(['products', 'groups', 'settings', 'lastUpdated', 'refreshErrors', 'sortOrder']);
   appState.products = Array.isArray(data.products) ? data.products : [];
-  appState.groups = Array.isArray(data.groups) ? data.groups : [];
+  const groups = Array.isArray(data.groups) ? data.groups : [];
+  appState.groups = populatedGroups(groups, appState.products);
+  if (appState.groups.length !== groups.length) {
+    await api.storage.local.set({ groups: appState.groups });
+  }
   ($('sort') as HTMLSelectElement).value = ['date', 'name', 'custom'].includes(data.sortOrder) ? data.sortOrder : 'date';
   appState.settings = { ...appState.settings, ...data.settings };
   $('updated').textContent = data.lastUpdated ? `Actualizado ${new Date(data.lastUpdated).toLocaleString()}` : 'Sin actualizar';
