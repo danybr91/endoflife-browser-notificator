@@ -217,16 +217,16 @@ select {
   width: 145px;
 }
 
-.funnel {
-  --url: url(assets/icons/funnel.svg);
+.list {
+  --url: url(assets/icons/list.svg);
 }
 
 .bell {
   --url: url(assets/icons/bell.svg);
 }
 
-.cross {
-  --url: url(assets/icons/x.svg);
+.circle-x {
+  --url: url(assets/icons/circle-x.svg);
 }
 
 #alerts-only:not([data-state="all"]) {

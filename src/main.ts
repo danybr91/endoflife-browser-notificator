@@ -26,7 +26,7 @@ $('alerts-only').addEventListener('click', () => {
   button.dataset.state = state;
   button.title = labels[state];
   button.setAttribute('aria-label', labels[state]);
-  button.firstElementChild!.className = `icon ${state === 'all' ? 'funnel' : state === 'soon' ? 'bell' : 'cross'}`;
+  button.firstElementChild!.className = `icon ${state === 'all' ? 'list' : state === 'soon' ? 'bell' : 'circle-x'}`;
   render();
 });
 $('sort').addEventListener('change', () => {
