@@ -191,17 +191,6 @@ function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale |
   const alerts = items.filter((item) => ids.includes(item.groupId || '') && (!item.release || releaseState(item) !== 'current'));
   if (alerts.length) summary.append(node('span', alerts.map((item) => item.name).join(', '), 'group-alerts'));
   details.append(summary);
-  const actions = node('div', '', 'group-actions');
-  const remove = node('button', 'Eliminar grupo') as HTMLButtonElement;
-  remove.type = 'button';
-  remove.addEventListener('click', async () => {
-    if (!confirm(`¿Eliminar el grupo ${group.name}? Sus elementos se conservarán.`)) return;
-    appState.groups = appState.groups.filter((entry) => entry.id !== group.id).map((entry) => entry.parentId === group.id ? { ...entry, parentId: group.parentId } : entry);
-    appState.products = appState.products.map((item) => item.groupId === group.id ? { ...item, groupId: group.parentId } : item);
-    await api.storage.local.set({ groups: appState.groups, products: appState.products });
-  });
-  actions.append(remove);
-  details.append(actions);
   details.append(...items.filter((item) => item.groupId === group.id).map((item) => itemRow(item, scale)));
   details.append(...appState.groups.filter((entry) => entry.parentId === group.id).map((entry) => groupRow(entry, items, scale)));
   return details;

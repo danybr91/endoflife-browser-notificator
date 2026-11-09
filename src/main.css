@@ -254,11 +254,6 @@ select {
   color: var(--danger);
 }
 
-.group-actions {
-  display: flex;
-  gap: 8px;
-}
-
 .item-head strong {
   font-size: 14px;
   flex: 1;
