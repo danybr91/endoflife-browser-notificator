@@ -161,13 +161,6 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
   return row;
 }
 
-export async function addGroup(parentId?: string): Promise<void> {
-  const name = prompt('Nombre del grupo:')?.trim();
-  if (!name) return;
-  appState.groups.push({ id: crypto.randomUUID(), name, parentId });
-  await api.storage.local.set({ groups: appState.groups });
-}
-
 function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale | null): HTMLElement {
   const details = document.createElement('details');
   details.className = 'product-group';
@@ -199,9 +192,6 @@ function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale |
   if (alerts.length) summary.append(node('span', alerts.map((item) => item.name).join(', '), 'group-alerts'));
   details.append(summary);
   const actions = node('div', '', 'group-actions');
-  const add = node('button', 'Añadir subgrupo') as HTMLButtonElement;
-  add.type = 'button';
-  add.addEventListener('click', () => addGroup(group.id));
   const remove = node('button', 'Eliminar grupo') as HTMLButtonElement;
   remove.type = 'button';
   remove.addEventListener('click', async () => {
@@ -210,7 +200,7 @@ function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale |
     appState.products = appState.products.map((item) => item.groupId === group.id ? { ...item, groupId: group.parentId } : item);
     await api.storage.local.set({ groups: appState.groups, products: appState.products });
   });
-  actions.append(add, remove);
+  actions.append(remove);
   details.append(actions);
   details.append(...items.filter((item) => item.groupId === group.id).map((item) => itemRow(item, scale)));
   details.append(...appState.groups.filter((entry) => entry.parentId === group.id).map((entry) => groupRow(entry, items, scale)));

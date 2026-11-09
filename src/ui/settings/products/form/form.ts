@@ -4,17 +4,53 @@ import { $, appState, node, page, send, showMessage } from '../../../shared-cont
 import { doRefresh } from '../../../reader/reader';
 
 function selectGroup(groupId = ''): void {
-  const select = $<HTMLSelectElement>('product-group');
-  select.replaceChildren(new Option('Sin grupo', ''));
+  $<HTMLTextAreaElement>('product-group').value = groupPaths().find((entry) => entry.id === groupId)?.path || '';
+  $('group-suggestions').hidden = true;
+}
+
+function groupPaths(): Array<{ id: string; path: string }> {
+  const paths: Array<{ id: string; path: string }> = [];
   const appendGroups = (parentId?: string, prefix = ''): void => {
     for (const group of appState.groups.filter((entry) => entry.parentId === parentId)) {
       const label = `${prefix}${group.name}`;
-      select.add(new Option(label, group.id));
+      paths.push({ id: group.id, path: label });
       appendGroups(group.id, `${label} / `);
     }
   };
   appendGroups();
-  select.value = groupId;
+  return paths;
+}
+
+function renderGroupSuggestions(): void {
+  const input = $<HTMLTextAreaElement>('product-group');
+  const suggestions = $('group-suggestions');
+  suggestions.replaceChildren();
+  for (const group of groupPaths().filter((entry) => entry.path.toLocaleLowerCase().startsWith(input.value.trim().toLocaleLowerCase()))) {
+    const option = node('button', group.path) as HTMLButtonElement;
+    option.type = 'button';
+    option.setAttribute('role', 'option');
+    option.addEventListener('click', () => {
+      input.value = group.path;
+      suggestions.hidden = true;
+      input.focus();
+    });
+    suggestions.append(option);
+  }
+  suggestions.hidden = !suggestions.childElementCount;
+}
+
+function resolveGroup(): string | undefined {
+  const names = $<HTMLTextAreaElement>('product-group').value.split('/').map((name) => name.trim()).filter(Boolean);
+  let parentId: string | undefined;
+  for (const name of names) {
+    let group = appState.groups.find((entry) => entry.parentId === parentId && entry.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+    if (!group) {
+      group = { id: crypto.randomUUID(), name, parentId };
+      appState.groups.push(group);
+    }
+    parentId = group.id;
+  }
+  return parentId;
 }
 
 async function choose(product: ProductCatalogEntry, cycle = ''): Promise<void> {
@@ -48,6 +84,11 @@ export async function edit(item: Product): Promise<void> {
 }
 
 export function initializeProductForm(): void {
+  $('product-group').addEventListener('input', renderGroupSuggestions);
+  $('product-group').addEventListener('click', renderGroupSuggestions);
+  document.addEventListener('click', (event) => {
+    if (!$('group-suggestions').contains(event.target as Node) && event.target !== $('product-group')) $('group-suggestions').hidden = true;
+  });
   $('add').addEventListener('click', () => {
     appState.editing = null;
     appState.selected = null;
@@ -120,7 +161,7 @@ export function initializeProductForm(): void {
     }
     const item: Product = {
       id: editing?.id || crypto.randomUUID(),
-      groupId: $<HTMLSelectElement>('product-group').value || undefined,
+      groupId: resolveGroup(),
       slug: selected.name,
       name: selected.label || selected.name,
       cycle
@@ -128,7 +169,7 @@ export function initializeProductForm(): void {
     appState.products = editing
       ? appState.products.map((product) => product.id === editing.id ? item : product)
       : [...appState.products, item];
-    await api.storage.local.set({ products: appState.products });
+    await api.storage.local.set({ products: appState.products, groups: appState.groups });
     page('list');
     await doRefresh();
   });
