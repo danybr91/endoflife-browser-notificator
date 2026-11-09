@@ -237,6 +237,10 @@ select {
   cursor: pointer;
 }
 
+.product-group summary.drop-target {
+  background: var(--hover);
+}
+
 .group-alerts {
   margin-left: 8px;
   color: var(--danger);

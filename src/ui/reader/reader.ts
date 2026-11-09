@@ -149,16 +149,6 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
     })
   );
   row.append(head);
-  const group = document.createElement('select');
-  group.setAttribute('aria-label', `Grupo de ${item.name}`);
-  group.add(new Option('Sin grupo', ''));
-  for (const entry of appState.groups) group.add(new Option(entry.name, entry.id));
-  group.value = item.groupId || '';
-  group.addEventListener('change', async () => {
-    item.groupId = group.value || undefined;
-    await api.storage.local.set({ products: appState.products });
-  });
-  row.append(group);
   if (item.release) {
     const itemScale = appState.settings.scale === 'individual' ? lifecycleScale([item]) : scale;
     row.append(lifecycle(item, itemScale!));
@@ -187,6 +177,21 @@ function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale |
     else openGroups.delete(group.id);
   });
   const summary = document.createElement('summary');
+  summary.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    summary.classList.add('drop-target');
+  });
+  summary.addEventListener('dragleave', () => summary.classList.remove('drop-target'));
+  summary.addEventListener('drop', async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    summary.classList.remove('drop-target');
+    const item = appState.products.find((product) => product.id === event.dataTransfer?.getData('text/plain'));
+    if (!item || item.groupId === group.id) return;
+    item.groupId = group.id;
+    openGroups.add(group.id);
+    await api.storage.local.set({ products: appState.products });
+  });
   summary.append(node('strong', group.name));
   const descendants = (id: string): string[] => [id, ...appState.groups.filter((entry) => entry.parentId === id).flatMap((entry) => descendants(entry.id))];
   const ids = descendants(group.id);

@@ -3,6 +3,20 @@ import { api } from '../../../../services/webextension';
 import { $, appState, node, page, send, showMessage } from '../../../shared-context';
 import { doRefresh } from '../../../reader/reader';
 
+function selectGroup(groupId = ''): void {
+  const select = $<HTMLSelectElement>('product-group');
+  select.replaceChildren(new Option('Sin grupo', ''));
+  const appendGroups = (parentId?: string, prefix = ''): void => {
+    for (const group of appState.groups.filter((entry) => entry.parentId === parentId)) {
+      const label = `${prefix}${group.name}`;
+      select.add(new Option(label, group.id));
+      appendGroups(group.id, `${label} / `);
+    }
+  };
+  appendGroups();
+  select.value = groupId;
+}
+
 async function choose(product: ProductCatalogEntry, cycle = ''): Promise<void> {
   appState.selected = product;
   ($('product-search') as HTMLInputElement).value = product.label || product.name;
@@ -28,6 +42,7 @@ async function choose(product: ProductCatalogEntry, cycle = ''): Promise<void> {
 
 export async function edit(item: Product): Promise<void> {
   appState.editing = item;
+  selectGroup(item.groupId);
   page('form');
   await choose({ name: item.slug, label: item.name }, item.cycle);
 }
@@ -37,6 +52,7 @@ export function initializeProductForm(): void {
     appState.editing = null;
     appState.selected = null;
     ($('product-form') as HTMLFormElement).reset();
+    selectGroup();
     $('suggestions').replaceChildren();
     ($('cycle') as HTMLSelectElement).replaceChildren(new Option('La más reciente', ''));
     ($('cycle') as HTMLSelectElement).disabled = true;
@@ -104,7 +120,7 @@ export function initializeProductForm(): void {
     }
     const item: Product = {
       id: editing?.id || crypto.randomUUID(),
-      groupId: editing?.groupId,
+      groupId: $<HTMLSelectElement>('product-group').value || undefined,
       slug: selected.name,
       name: selected.label || selected.name,
       cycle
