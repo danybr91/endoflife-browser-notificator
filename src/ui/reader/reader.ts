@@ -226,11 +226,11 @@ $('list').addEventListener('drop', async (event) => {
 export function render(): void {
   const list = $('list');
   list.replaceChildren();
-  const alertsOnly = $('alerts-only').getAttribute('aria-pressed') === 'true';
-  const items = visibleProducts().filter((item) => !alertsOnly || supportState(item));
-  if (!items.length && (alertsOnly || !appState.groups.length)) {
-    const message = alertsOnly && appState.products.length
-      ? 'No hay productos próximos a caducar o caducados para esta búsqueda.'
+  const filter = $('alerts-only').dataset.state || 'all';
+  const items = visibleProducts().filter((item) => filter === 'all' || supportState(item) === filter);
+  if (!items.length && (filter !== 'all' || !appState.groups.length)) {
+    const message = filter !== 'all' && appState.products.length
+      ? `No hay productos ${filter === 'soon' ? 'próximos a caducar' : 'caducados'} para esta búsqueda.`
       : appState.products.length
       ? 'No hay resultados para esta búsqueda.'
       : 'Añade software para consultar su fin de soporte.';
@@ -238,7 +238,7 @@ export function render(): void {
     return;
   }
   const scale = lifecycleScale(items);
-  if (alertsOnly) {
+  if (filter !== 'all') {
     list.append(...items.map((item) => itemRow(item, scale, false)));
     return;
   }

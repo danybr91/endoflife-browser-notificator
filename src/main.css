@@ -221,7 +221,15 @@ select {
   --url: url(assets/icons/funnel.svg);
 }
 
-#alerts-only[aria-pressed="true"] {
+.bell {
+  --url: url(assets/icons/bell.svg);
+}
+
+.cross {
+  --url: url(assets/icons/x.svg);
+}
+
+#alerts-only:not([data-state="all"]) {
   background: var(--soft);
   color: var(--accent);
   border-color: var(--accent);

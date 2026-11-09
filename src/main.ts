@@ -16,7 +16,17 @@ $('refresh').addEventListener('click', doRefresh);
 $('search').addEventListener('input', render);
 $('alerts-only').addEventListener('click', () => {
   const button = $('alerts-only');
-  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  const states = ['all', 'soon', 'expired'];
+  const state = states[(states.indexOf(button.dataset.state || 'all') + 1) % states.length];
+  const labels: Record<string, string> = {
+    all: 'Mostrando todos. Mostrar próximos a caducar',
+    soon: 'Mostrando próximos a caducar. Mostrar caducados',
+    expired: 'Mostrando caducados. Mostrar todos'
+  };
+  button.dataset.state = state;
+  button.title = labels[state];
+  button.setAttribute('aria-label', labels[state]);
+  button.firstElementChild!.className = `icon ${state === 'all' ? 'funnel' : state === 'soon' ? 'bell' : 'cross'}`;
   render();
 });
 $('sort').addEventListener('change', () => {
