@@ -25,8 +25,12 @@ function visibleProducts(): Product[] {
 
 function releaseState(item: Product): 'expired' | 'unknown' | 'current' | 'outdated' {
   const days = daysUntil(item.release?.eolFrom);
-  if (item.release?.isEol === true || (days !== null && days < 0)) return 'expired';
-  if (!item.latestCycle) return 'unknown';
+  if (item.release?.isEol === true || (days !== null && days < 0)) {
+    return 'expired';
+  }
+  if (!item.latestCycle) {
+    return 'unknown';
+  }
   return item.release?.name === item.latestCycle ? 'current' : 'outdated';
 }
 
@@ -51,10 +55,14 @@ function latestVersion(item: Product): string | null {
 }
 
 function latestUrl(item: Product): string | undefined {
-  if (!item.latestLink) return undefined;
+  if (!item.latestLink) {
+    return undefined;
+  }
   try {
     const url = new URL(item.latestLink);
-    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) return url.href;
+    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password) {
+      return url.href;
+    }
   } catch {
     return undefined;
   }
@@ -83,13 +91,17 @@ function itemHeading(item: Product): HTMLElement {
   const title = node('strong', '');
   title.append(productLink(item));
   heading.append(title);
-  if (!item.release) return heading;
+  if (!item.release) {
+    return heading;
+  }
 
   const state = releaseState(item);
   const current = currentVersion(item, state);
   const latest = latestVersion(item);
   heading.append(current);
-  if (!latest || latest !== current.textContent) heading.append(latestVersionBadge(item, latest));
+  if (!latest || latest !== current.textContent) {
+    heading.append(latestVersionBadge(item, latest));
+  }
   return heading;
 }
 
@@ -103,7 +115,9 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
     itemHeading(item),
     iconButton('pencil', `Editar ${item.name}`, () => edit(item)),
     iconButton('trash', `Eliminar ${item.name}`, async () => {
-      if (!confirm(`¿Eliminar ${item.name}?`)) return;
+      if (!confirm(`¿Eliminar ${item.name}?`)) {
+        return;
+      }
       appState.products = appState.products.filter((product) => product.id !== item.id);
       await api.storage.local.set({ products: appState.products });
     })
@@ -115,7 +129,9 @@ function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
   } else {
     row.append(node('div', 'Pendiente de actualización', 'meta'));
   }
-  if (item.error) row.append(node('div', `${item.error}. Se muestran los últimos datos disponibles.`, 'meta'));
+  if (item.error) {
+    row.append(node('div', `${item.error}. Se muestran los últimos datos disponibles.`, 'meta'));
+  }
   return row;
 }
 
@@ -141,7 +157,9 @@ export async function load(): Promise<void> {
   $('updated').textContent = data.lastUpdated ? `Actualizado ${new Date(data.lastUpdated).toLocaleString()}` : 'Sin actualizar';
   $('updated').title = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : '';
   render();
-  if (data.refreshErrors) showMessage(`No se pudieron actualizar ${data.refreshErrors} productos.`, true);
+  if (data.refreshErrors) {
+    showMessage(`No se pudieron actualizar ${data.refreshErrors} productos.`, true);
+  }
 }
 
 export async function doRefresh(): Promise<void> {
@@ -150,7 +168,9 @@ export async function doRefresh(): Promise<void> {
   try {
     const result = await send({ type: 'refresh' });
     await load();
-    if (!result.failures) showMessage('Actualización completada.');
+    if (!result.failures) {
+      showMessage('Actualización completada.');
+    }
   } catch {
     showMessage('No se pudo actualizar. Comprueba la conexión.', true);
   } finally {

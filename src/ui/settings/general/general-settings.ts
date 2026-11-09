@@ -16,7 +16,9 @@ export function initializeGeneralSettings(): void {
   for (const tab of tabs) {
     tab.addEventListener('click', () => selectSettingsTab(tab.dataset.settingsTab!));
     tab.addEventListener('keydown', (event) => {
-      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        return;
+      }
       event.preventDefault();
       const direction = event.key === 'ArrowRight' ? 1 : -1;
       const next = tabs[(tabs.indexOf(tab) + direction + tabs.length) % tabs.length];

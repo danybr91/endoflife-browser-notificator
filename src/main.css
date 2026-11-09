@@ -12,7 +12,7 @@
   --soft: #e8f2f8;
 }
 
-@media(prefers-color-scheme:dark) {
+@media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --surface: #1c1f24;
@@ -555,7 +555,7 @@ body.tab #open {
   margin-right: 6px;
 }
 
-@media(prefers-color-scheme:dark) {
+@media (prefers-color-scheme: dark) {
   .item-head button:has(.pencil) {
     color: #e2b75a;
   }

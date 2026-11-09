@@ -10,7 +10,9 @@ async function choose(product: ProductCatalogEntry, cycle = ''): Promise<void> {
   ($('cycle') as HTMLSelectElement).disabled = true;
   try {
     const detail = await send({ type: 'product', slug: product.name });
-    if (appState.selected !== product) return;
+    if (appState.selected !== product) {
+      return;
+    }
     const cycleSelect = $('cycle') as HTMLSelectElement;
     cycleSelect.replaceChildren(new Option('La más reciente', ''));
     for (const release of detail.releases || []) {
@@ -47,14 +49,22 @@ export function initializeProductForm(): void {
     appState.selected = null;
     ($('cycle') as HTMLSelectElement).disabled = true;
     $('suggestions').replaceChildren();
-    if (appState.searchTimer) clearTimeout(appState.searchTimer);
+    if (appState.searchTimer) {
+      clearTimeout(appState.searchTimer);
+    }
     const query = ($('product-search') as HTMLInputElement).value.trim().toLocaleLowerCase();
-    if (query.length < 2) return;
+    if (query.length < 2) {
+      return;
+    }
 
     appState.searchTimer = setTimeout(async () => {
       try {
-        if (!appState.catalog) appState.catalog = await send({ type: 'catalog' });
-        if (($('product-search') as HTMLInputElement).value.trim().toLocaleLowerCase() !== query) return;
+        if (!appState.catalog) {
+          appState.catalog = await send({ type: 'catalog' });
+        }
+        if (($('product-search') as HTMLInputElement).value.trim().toLocaleLowerCase() !== query) {
+          return;
+        }
         const matches = appState.catalog.filter((entry) => {
           const product = typeof entry === 'string' ? entry : `${entry.label || ''} ${entry.name} ${(entry.aliases || []).join(' ')}`;
           return product.toLocaleLowerCase().includes(query);
@@ -63,11 +73,15 @@ export function initializeProductForm(): void {
           const product = typeof entry === 'string' ? { name: entry, label: entry } : entry;
           const button = node('button', product.label || product.name) as HTMLButtonElement;
           button.type = 'button';
-          if (product.label && product.label !== product.name) button.append(node('small', product.name));
+          if (product.label && product.label !== product.name) {
+            button.append(node('small', product.name));
+          }
           button.addEventListener('click', () => choose(product));
           $('suggestions').append(button);
         }
-        if (!$('suggestions').children.length) $('suggestions').append(node('p', 'Sin resultados.', 'help'));
+        if (!$('suggestions').children.length) {
+          $('suggestions').append(node('p', 'Sin resultados.', 'help'));
+        }
       } catch {
         showMessage('No se pudo cargar el catálogo. Comprueba la conexión.', true);
       }

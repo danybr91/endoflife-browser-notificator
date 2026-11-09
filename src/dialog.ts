@@ -10,9 +10,13 @@ const views = {
 
 try {
   const view = views[new URLSearchParams(location.search).get('view') as keyof typeof views];
-  if (!view) throw new Error('No se encontró la vista solicitada.');
+  if (!view) {
+    throw new Error('No se encontró la vista solicitada.');
+  }
   const template = document.getElementById(view.templateId) as HTMLTemplateElement | null;
-  if (!template) throw new Error('No se encontró la plantilla de la vista.');
+  if (!template) {
+    throw new Error('No se encontró la plantilla de la vista.');
+  }
   document.getElementById('dialog-content')!.replaceChildren(template.content.cloneNode(true));
   document.getElementById('dialog-title')!.textContent = view.title;
   document.title = `${view.title} · Fin de soporte`;

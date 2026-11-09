@@ -6,14 +6,18 @@ import { request } from './eol-api';
 let activeRefresh: Promise<{ failures: number }> | null = null;
 
 function daysUntil(date?: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+    return null;
+  }
   const now = new Date();
   return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
 }
 
 function notification(item: Product, product: any, release: any, settings: Settings, days: number | null, state: string): string | null {
   const noticeKey = state ? `${release.name}:${release.eolFrom}:${state}` : '';
-  if (!settings.notifications || !noticeKey || noticeKey === item.noticeKey) return null;
+  if (!settings.notifications || !noticeKey || noticeKey === item.noticeKey) {
+    return null;
+  }
   const status = state === 'expired' ? 'sin soporte' : `fin de soporte en ${days} días`;
   return `${product.label || item.name} ${release.name}: ${status}`;
 }
@@ -35,13 +39,17 @@ function latestReleaseData(product: any, release: any): Pick<Product, 'latestCyc
 }
 
 function updateProduct(item: Product, product: any, settings: Settings): { item: Product; notice: string | null; failed: boolean } {
-  if (product === undefined) return { item, notice: null, failed: false };
+  if (product === undefined) {
+    return { item, notice: null, failed: false };
+  }
   if (!product || !Array.isArray(product.releases)) {
     return { item: { ...item, error: 'No se pudo actualizar' }, notice: null, failed: true };
   }
 
   const release = item.cycle ? product.releases.find((entry: any) => entry.name === item.cycle) : product.releases[0];
-  if (!release) return { item: { ...item, error: 'Ciclo no disponible' }, notice: null, failed: true };
+  if (!release) {
+    return { item: { ...item, error: 'Ciclo no disponible' }, notice: null, failed: true };
+  }
 
   const days = daysUntil(release.eolFrom);
   const expired = release.isEol === true || (days !== null && days < 0);
@@ -95,7 +103,9 @@ async function runRefresh(): Promise<{ failures: number }> {
 }
 
 export async function refresh(): Promise<{ failures: number }> {
-  if (activeRefresh) return activeRefresh;
+  if (activeRefresh) {
+    return activeRefresh;
+  }
   activeRefresh = runRefresh().finally(() => {
     activeRefresh = null;
   });
@@ -106,10 +116,15 @@ export async function badge(products: Product[], settings: Settings): Promise<vo
   let expired = 0;
   let upcoming = 0;
   for (const item of products) {
-    if (!item.release) continue;
+    if (!item.release) {
+      continue;
+    }
     const days = daysUntil(item.release.eolFrom);
-    if (item.release.isEol === true || (days !== null && days < 0)) expired++;
-    else if (days !== null && days <= settings.days) upcoming++;
+    if (item.release.isEol === true || (days !== null && days < 0)) {
+      expired++;
+    } else if (days !== null && days <= settings.days) {
+      upcoming++;
+    }
   }
 
   const total = expired + upcoming;

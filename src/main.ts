@@ -19,10 +19,14 @@ $('open').addEventListener('click', () => {
   api.tabs.create({ url: `${api.runtime.getURL('src/main.html')}?tab=1` });
 });
 
-if (location.search.includes('tab=1')) document.body.classList.add('tab');
+if (location.search.includes('tab=1')) {
+  document.body.classList.add('tab');
+}
 
 api.storage.onChanged.addListener((changes: Record<string, unknown>, area: string) => {
-  if (area === 'local' && (changes.products || changes.settings || changes.lastUpdated)) void load();
+  if (area === 'local' && (changes.products || changes.settings || changes.lastUpdated)) {
+    void load();
+  }
 });
 
 void load().catch((error: unknown) => {

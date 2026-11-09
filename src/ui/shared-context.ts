@@ -24,7 +24,9 @@ export const $ = <T extends HTMLElement = HTMLElement>(id: string): T => documen
 
 export async function send(message: Record<string, unknown>): Promise<any> {
   const response = await api.runtime.sendMessage(message);
-  if (response?.error) throw new Error(response.error);
+  if (response?.error) {
+    throw new Error(response.error);
+  }
   return response.result;
 }
 
@@ -44,7 +46,9 @@ export function page(name: 'list' | 'form' | 'settings'): void {
 }
 
 export function daysUntil(date?: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
+    return null;
+  }
   const now = new Date();
   return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
 }
@@ -52,7 +56,9 @@ export function daysUntil(date?: string): number | null {
 export function node(tag: string, text: string, className?: string): HTMLElement {
   const element = document.createElement(tag);
   element.textContent = text;
-  if (className) element.className = className;
+  if (className) {
+    element.className = className;
+  }
   return element;
 }
 

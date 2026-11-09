@@ -44,25 +44,35 @@ function supportPeriods(release: EolRelease, dates: CycleDates): SupportPeriod[]
 }
 
 function supportPeriodText(period: SupportPeriod): string {
-  if (!period.date) return `${period.name}: fecha desconocida`;
+  if (!period.date) {
+    return `${period.name}: fecha desconocida`;
+  }
   const days = daysUntil(period.date);
-  if (days === null) return `${period.name}: fecha desconocida`;
+  if (days === null) {
+    return `${period.name}: fecha desconocida`;
+  }
   const timing = days < 0 ? `hace ${Math.abs(days)} días` : days === 0 ? 'hoy' : `en ${days} días`;
   return `${period.name}: ${timing} · ${period.date}`;
 }
 
 function warningPeriod(now: number, dates: CycleDates, warning: number): LifecyclePhase | null {
-  if (!warning || now < dates.start || now >= dates.finish) return null;
+  if (!warning || now < dates.start || now >= dates.finish) {
+    return null;
+  }
   if (now < dates.end && now >= dates.end - warning) {
     return Number.isFinite(dates.activeEnd) && dates.activeEnd < dates.end ? 'security' : 'active';
   }
-  if (dates.finish > dates.end && now >= dates.finish - warning) return 'extended';
+  if (dates.finish > dates.end && now >= dates.finish - warning) {
+    return 'extended';
+  }
   return null;
 }
 
 function periodColor(period: SupportPeriod, warning: LifecyclePhase | null): LifecyclePhase | 'expired' {
   const days = daysUntil(period.date);
-  if (days !== null && days < 0) return 'expired';
+  if (days !== null && days < 0) {
+    return 'expired';
+  }
   return warning === period.phase ? 'warning' : period.phase;
 }
 
@@ -75,16 +85,24 @@ export function lifecycleScale(items: Product[]): LifecycleScale | null {
       valid: Number.isFinite(dates.start) && Number.isFinite(dates.end) && dates.end > dates.start
     };
   }).filter((range) => range?.valid);
-  if (!ranges.length) return null;
+  if (!ranges.length) {
+    return null;
+  }
   const start = Math.min(...ranges.map((range) => range!.start));
   const end = Math.max(...ranges.map((range) => range!.end));
   return { start, end: end + (end - start) * 0.05 };
 }
 
 function phaseAt(time: number, dates: CycleDates, warning: number): LifecyclePhase {
-  if (time < dates.start || time >= dates.finish) return 'empty';
-  if (warning && (time < dates.end ? time >= dates.end - warning : time >= dates.finish - warning)) return 'warning';
-  if (time >= dates.end) return 'extended';
+  if (time < dates.start || time >= dates.finish) {
+    return 'empty';
+  }
+  if (warning && (time < dates.end ? time >= dates.end - warning : time >= dates.finish - warning)) {
+    return 'warning';
+  }
+  if (time >= dates.end) {
+    return 'extended';
+  }
   return Number.isFinite(dates.activeEnd) && time >= dates.activeEnd ? 'security' : 'active';
 }
 
@@ -98,9 +116,15 @@ function createTrack(release: EolRelease, summary: string, dates: CycleDates): H
 
 function boundaries(dates: CycleDates, scale: LifecycleScale, warning: number): number[] {
   const points = [scale.start, dates.start, dates.end, dates.finish, scale.end];
-  if (warning) points.push(Math.max(dates.start, dates.end - warning));
-  if (warning && dates.finish > dates.end) points.push(Math.max(dates.end, dates.finish - warning));
-  if (Number.isFinite(dates.activeEnd) && dates.activeEnd > dates.start && dates.activeEnd < dates.end) points.push(dates.activeEnd);
+  if (warning) {
+    points.push(Math.max(dates.start, dates.end - warning));
+  }
+  if (warning && dates.finish > dates.end) {
+    points.push(Math.max(dates.end, dates.finish - warning));
+  }
+  if (Number.isFinite(dates.activeEnd) && dates.activeEnd > dates.start && dates.activeEnd < dates.end) {
+    points.push(dates.activeEnd);
+  }
   return [...new Set(points)].sort((a, b) => a - b);
 }
 

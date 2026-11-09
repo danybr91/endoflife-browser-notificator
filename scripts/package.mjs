@@ -20,12 +20,16 @@ async function collectFiles(directory, rootDirectory = directory) {
   const files = [];
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const filePath = path.join(directory, entry.name);
-    if (entry.isDirectory()) files.push(...await collectFiles(filePath, rootDirectory));
-    else if (entry.isFile()) files.push({
-      name: path.relative(rootDirectory, filePath).split(path.sep).join('/'),
-      data: await readFile(filePath)
-    });
-    else throw new Error(`Tipo de archivo no compatible en el paquete: ${filePath}`);
+    if (entry.isDirectory()) {
+      files.push(...await collectFiles(filePath, rootDirectory));
+    } else if (entry.isFile()) {
+      files.push({
+        name: path.relative(rootDirectory, filePath).split(path.sep).join('/'),
+        data: await readFile(filePath)
+      });
+    } else {
+      throw new Error(`Tipo de archivo no compatible en el paquete: ${filePath}`);
+    }
   }
   return files.sort((left, right) => left.name.localeCompare(right.name));
 }
@@ -70,7 +74,9 @@ function createZip(files) {
     localOffset += localHeader.length + name.length + compressed.length;
   }
 
-  if (files.length > 0xffff || localOffset > 0xffffffff) throw new Error('El paquete supera los límites ZIP32.');
+  if (files.length > 0xffff || localOffset > 0xffffffff) {
+    throw new Error('El paquete supera los límites ZIP32.');
+  }
   const centralDirectory = Buffer.concat(centralRecords);
   const endRecord = Buffer.alloc(22);
   endRecord.writeUInt32LE(0x06054b50, 0);

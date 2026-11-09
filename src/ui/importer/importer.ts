@@ -66,7 +66,9 @@ export function initializeImportView(): void {
   selectButton.addEventListener('click', () => input.click());
   input.addEventListener('change', () => {
     const file = input.files?.[0];
-    if (!file) return;
+    if (!file) {
+      return;
+    }
     selectButton.disabled = true;
     void importFile(file, input, selectButton);
   });

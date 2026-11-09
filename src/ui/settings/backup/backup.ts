@@ -4,7 +4,9 @@ import { $, appState, showMessage } from '../../shared-context';
 function openImporter(): void {
   const url = `${api.runtime.getURL('src/dialog.html')}?view=import`;
   const opening = api.runtime.getPlatformInfo().then(({ os }: { os: string }) => {
-    if (os === 'android') return api.tabs.create({ url });
+    if (os === 'android') {
+      return api.tabs.create({ url });
+    }
     return api.windows
       ? api.windows.create({ type: 'popup', url, width: 460, height: 470 })
       : api.tabs.create({ url });
