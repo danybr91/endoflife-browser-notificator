@@ -171,7 +171,7 @@ function itemRow(item: Product, scale: LifecycleScale | null, reorder = true): H
   return row;
 }
 
-function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale | null): HTMLElement {
+function groupRow(group: ProductGroup, items: Product[], groups: ProductGroup[], scale: LifecycleScale | null): HTMLElement {
   const details = document.createElement('details');
   details.className = 'product-group';
   details.open = openGroups.has(group.id);
@@ -206,7 +206,7 @@ function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale |
   }
   details.append(summary);
   details.append(...items.filter((item) => item.groupId === group.id).map((item) => itemRow(item, scale)));
-  details.append(...appState.groups.filter((entry) => entry.parentId === group.id).map((entry) => groupRow(entry, items, scale)));
+  details.append(...groups.filter((entry) => entry.parentId === group.id).map((entry) => groupRow(entry, items, groups, scale)));
   return details;
 }
 
@@ -228,7 +228,7 @@ export function render(): void {
   list.replaceChildren();
   const filter = $('alerts-only').dataset.state || 'all';
   const items = visibleProducts().filter((item) => filter === 'all' || supportState(item) === filter);
-  if (!items.length && (filter !== 'all' || !appState.groups.length)) {
+  if (!items.length) {
     const message = filter !== 'all' && appState.products.length
       ? `No hay productos ${filter === 'soon' ? 'próximos a caducar' : 'caducados'} para esta búsqueda.`
       : appState.products.length
@@ -242,8 +242,9 @@ export function render(): void {
     list.append(...items.map((item) => itemRow(item, scale, false)));
     return;
   }
+  const groups = populatedGroups(appState.groups, items);
   list.append(...items.filter((item) => !appState.groups.some((group) => group.id === item.groupId)).map((item) => itemRow(item, scale)));
-  list.append(...appState.groups.filter((group) => !group.parentId).map((group) => groupRow(group, items, scale)));
+  list.append(...groups.filter((group) => !group.parentId).map((group) => groupRow(group, items, groups, scale)));
 }
 
 export async function load(): Promise<void> {
