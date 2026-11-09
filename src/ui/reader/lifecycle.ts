@@ -1,5 +1,5 @@
 import type { EolRelease, Product } from '../../models/product';
-import { appState, daysUntil, node } from '../shared-context';
+import { appState, daysUntil, formatDate, node } from '../shared-context';
 
 export type LifecycleScale = { start: number; end: number };
 type CycleDates = { start: number; end: number; extendedEnd: number; activeEnd: number; finish: number };
@@ -52,7 +52,7 @@ function supportPeriodText(period: SupportPeriod): string {
     return `${period.name}: fecha desconocida`;
   }
   const timing = days < 0 ? `hace ${Math.abs(days)} días` : days === 0 ? 'hoy' : `en ${days} días`;
-  return `${period.name}: ${timing} · ${period.date}`;
+  return `${period.name}: ${timing} · ${formatDate(period.date)}`;
 }
 
 function warningPeriod(now: number, dates: CycleDates, warning: number): LifecyclePhase | null {
@@ -110,7 +110,7 @@ function createTrack(release: EolRelease, summary: string, dates: CycleDates): H
   const track = node('div', '', 'lifecycle-track') as HTMLDivElement;
   track.setAttribute('role', 'img');
   const finishDate = dates.finish === dates.extendedEnd ? release.eoesFrom : release.eolFrom;
-  track.setAttribute('aria-label', `Ciclo desde ${release.releaseDate} hasta ${finishDate}. ${summary}`);
+  track.setAttribute('aria-label', `Ciclo desde ${formatDate(release.releaseDate!)} hasta ${formatDate(finishDate!)}. ${summary}`);
   return track;
 }
 
@@ -173,7 +173,7 @@ export function lifecycle(item: Product, scale: LifecycleScale): HTMLElement {
   const summary = periods.map((period) => period.text).join('\n');
   const container = node('div', '', 'lifecycle');
   if (daysUntil(release.releaseDate) !== null) {
-    container.append(node('div', `Lanzamiento: ${release.releaseDate}`, 'meta'));
+    container.append(node('div', `Lanzamiento: ${formatDate(release.releaseDate!)}`, 'meta'));
   }
   for (const period of periods) {
     container.append(node('div', period.text, `lifecycle-label ${period.color}`));

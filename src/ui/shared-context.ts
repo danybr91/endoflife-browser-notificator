@@ -55,6 +55,12 @@ export function daysUntil(date?: string): number | null {
   return Math.round((Date.parse(`${date}T00:00:00Z`) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
 }
 
+export function formatDate(date: string): string {
+  const [year, month, day] = date.split('-');
+  if (appState.settings.dateFormat === 'yyyy-mm-dd') return date;
+  return appState.settings.dateFormat === 'mm/dd/yyyy' ? `${month}/${day}/${year}` : `${day}/${month}/${year}`;
+}
+
 export function node(tag: string, text: string, className?: string): HTMLElement {
   const element = document.createElement(tag);
   element.textContent = text;

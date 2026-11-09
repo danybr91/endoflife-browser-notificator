@@ -32,12 +32,13 @@ export function initializeGeneralSettings(): void {
     ($('days') as HTMLInputElement).value = String(appState.settings.days);
     ($('notifications') as HTMLInputElement).checked = appState.settings.notifications;
     ($('scale') as HTMLSelectElement).value = appState.settings.scale;
+    ($('dateFormat') as HTMLSelectElement).value = appState.settings.dateFormat;
     selectSettingsTab('general-settings');
     page('settings');
   });
 
   let settingsSave = Promise.resolve();
-  for (const key of ['interval', 'days', 'notifications', 'scale'] as const) {
+  for (const key of ['interval', 'days', 'notifications', 'scale', 'dateFormat'] as const) {
     const input = $<HTMLInputElement>(key);
     input.addEventListener('blur', () => {
       if (!input.checkValidity()) {
@@ -46,7 +47,7 @@ export function initializeGeneralSettings(): void {
       }
       const value = key === 'notifications'
         ? input.checked
-        : key === 'scale'
+        : key === 'scale' || key === 'dateFormat'
           ? input.value
           : Number(input.value);
       settingsSave = settingsSave.then(async () => {

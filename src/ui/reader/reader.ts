@@ -1,7 +1,7 @@
 import type { Product, ProductGroup } from '../../models/product';
 import { populatedGroups } from '../../models/product';
 import { api } from '../../services/webextension';
-import { $, appState, daysUntil, iconButton, node, send, showMessage } from '../shared-context';
+import { $, appState, daysUntil, formatDate, iconButton, node, send, showMessage } from '../shared-context';
 import { lifecycle, lifecycleScale } from './lifecycle';
 import type { LifecycleScale } from './lifecycle';
 import { edit } from '../settings/products/form/form';
@@ -256,8 +256,11 @@ export async function load(): Promise<void> {
   }
   ($('sort') as HTMLSelectElement).value = ['date', 'name', 'custom'].includes(data.sortOrder) ? data.sortOrder : 'date';
   appState.settings = { ...appState.settings, ...data.settings };
-  $('updated').textContent = data.lastUpdated ? `Actualizado ${new Date(data.lastUpdated).toLocaleString()}` : 'Sin actualizar';
-  $('updated').title = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString() : '';
+  const updated = data.lastUpdated ? new Date(data.lastUpdated) : null;
+  const date = updated ? `${updated.getFullYear()}-${String(updated.getMonth() + 1).padStart(2, '0')}-${String(updated.getDate()).padStart(2, '0')}` : '';
+  const updatedText = updated ? `${formatDate(date)} ${updated.toLocaleTimeString()}` : '';
+  $('updated').textContent = updated ? `Actualizado ${updatedText}` : 'Sin actualizar';
+  $('updated').title = updatedText;
   render();
   if (data.refreshErrors) {
     showMessage(`No se pudieron actualizar ${data.refreshErrors} productos.`, true);
