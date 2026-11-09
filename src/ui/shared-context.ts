@@ -24,6 +24,20 @@ export const appState: {
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id)! as T;
 
+let notificationTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function showNotification(message: string): void {
+  clearTimeout(notificationTimer);
+  const toast = $('notification-toast');
+  const progress = toast.querySelector<HTMLElement>('.notification-progress')!;
+  $('notification-text').textContent = message;
+  toast.hidden = false;
+  progress.style.animation = 'none';
+  void progress.offsetWidth;
+  progress.style.animation = 'notification-countdown 4000ms linear forwards';
+  notificationTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+}
+
 export async function send(message: Record<string, unknown>): Promise<any> {
   const response = await api.runtime.sendMessage(message);
   if (response?.error) {

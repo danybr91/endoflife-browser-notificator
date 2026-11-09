@@ -403,6 +403,40 @@ label {
   color: var(--danger);
 }
 
+.notification-toast {
+  position: fixed;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 9px 6px;
+  background: var(--muted-bg);
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  box-shadow: 0 1px 4px #0002;
+  pointer-events: none;
+}
+
+.notification-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  transform-origin: left;
+  background: var(--accent);
+  opacity: .5;
+}
+
+@keyframes notification-countdown {
+  to { transform: scaleX(0); }
+}
+
 body.tab main {
   width: min(800px, 100%);
   margin: 0 auto;

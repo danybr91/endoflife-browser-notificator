@@ -1,7 +1,7 @@
 import type { Product, ProductGroup } from '../../models/product';
 import { populatedGroups } from '../../models/product';
 import { api } from '../../services/webextension';
-import { $, appState, daysUntil, formatDate, iconButton, node, send, showMessage } from '../shared-context';
+import { $, appState, daysUntil, formatDate, iconButton, node, send, showMessage, showNotification } from '../shared-context';
 import { lifecycle, lifecycleScale } from './lifecycle';
 import type { LifecycleScale } from './lifecycle';
 import { edit } from '../settings/products/form/form';
@@ -292,7 +292,8 @@ export async function doRefresh(): Promise<void> {
     const result = await send({ type: 'refresh' });
     await load();
     if (!result.failures) {
-      showMessage('Actualización completada.');
+      showMessage('');
+      showNotification('Actualización completada.');
     }
   } catch {
     showMessage('No se pudo actualizar. Comprueba la conexión.', true);
