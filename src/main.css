@@ -236,7 +236,7 @@ select {
 }
 
 .item {
-  padding: 13px 0;
+  padding: 6px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -259,7 +259,7 @@ select {
 }
 
 .product-group summary {
-  padding: 12px 14px 12px 0;
+  padding: 7px 14px 7px 0;
   cursor: pointer;
 }
 
@@ -461,14 +461,14 @@ body.tab #open {
 }
 
 .lifecycle {
-  margin: 7px 0 4px;
+  margin: 2px 0 0;
 }
 
 .lifecycle-label {
   display: block;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .lifecycle-label.active {
@@ -495,7 +495,7 @@ body.tab #open {
   position: relative;
   display: flex;
   height: 8px;
-  margin: 9px 4px 7px;
+  margin: 7px 4px 5px;
   border-radius: 5px;
   background: var(--border);
 }
