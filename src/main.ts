@@ -14,6 +14,11 @@ $('back').addEventListener('click', () => page('list'));
 $('cancel').addEventListener('click', () => page('list'));
 $('refresh').addEventListener('click', doRefresh);
 $('search').addEventListener('input', render);
+$('alerts-only').addEventListener('click', () => {
+  const button = $('alerts-only');
+  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  render();
+});
 $('sort').addEventListener('change', () => {
   void api.storage.local.set({ sortOrder: ($('sort') as HTMLSelectElement).value });
   render();

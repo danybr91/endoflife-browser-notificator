@@ -141,10 +141,10 @@ function itemHeading(item: Product): HTMLElement {
   return heading;
 }
 
-function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
+function itemRow(item: Product, scale: LifecycleScale | null, reorder = true): HTMLElement {
   const state = supportState(item);
   const row = node('article', '', state === 'expired' ? 'item alert-danger' : state === 'soon' ? 'item alert-warning' : 'item');
-  enableReordering(row, item);
+  if (reorder) enableReordering(row, item);
   const head = node('div', '', 'item-head');
   head.append(
     itemHeading(item),
@@ -226,15 +226,22 @@ $('list').addEventListener('drop', async (event) => {
 export function render(): void {
   const list = $('list');
   list.replaceChildren();
-  const items = visibleProducts();
-  if (!items.length && !appState.groups.length) {
-    const message = appState.products.length
+  const alertsOnly = $('alerts-only').getAttribute('aria-pressed') === 'true';
+  const items = visibleProducts().filter((item) => !alertsOnly || supportState(item));
+  if (!items.length && (alertsOnly || !appState.groups.length)) {
+    const message = alertsOnly && appState.products.length
+      ? 'No hay productos próximos a caducar o caducados para esta búsqueda.'
+      : appState.products.length
       ? 'No hay resultados para esta búsqueda.'
       : 'Añade software para consultar su fin de soporte.';
     list.append(node('p', message, 'empty-message'));
     return;
   }
   const scale = lifecycleScale(items);
+  if (alertsOnly) {
+    list.append(...items.map((item) => itemRow(item, scale, false)));
+    return;
+  }
   list.append(...items.filter((item) => !appState.groups.some((group) => group.id === item.groupId)).map((item) => itemRow(item, scale)));
   list.append(...appState.groups.filter((group) => !group.parentId).map((group) => groupRow(group, items, scale)));
 }

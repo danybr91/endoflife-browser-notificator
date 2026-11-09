@@ -217,6 +217,16 @@ select {
   width: 145px;
 }
 
+.funnel {
+  --url: url(assets/icons/funnel.svg);
+}
+
+#alerts-only[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
 .item {
   padding: 13px 0;
   border-bottom: 1px solid var(--border);
