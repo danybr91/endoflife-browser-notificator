@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Seguimiento de fin de soporte",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Consulta el fin de soporte de tus productos en endoflife.date.",
   "permissions": [
     "storage",
