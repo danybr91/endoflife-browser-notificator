@@ -249,9 +249,8 @@ select {
   background: var(--hover);
 }
 
-.group-alerts {
+.group-count {
   margin-left: 8px;
-  color: var(--danger);
 }
 
 .item-head strong {
@@ -610,7 +609,12 @@ body.tab #open {
   padding-right: 14px;
 }
 
-#list .item:last-child {
+#list {
+  padding-bottom: 20px;
+}
+
+#list .item:last-child,
+#list .product-group:last-child {
   border-bottom: 0;
 }
 

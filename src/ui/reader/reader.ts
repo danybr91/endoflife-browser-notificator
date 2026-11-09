@@ -36,17 +36,27 @@ function enableReordering(row: HTMLElement, item: Product): void {
   row.addEventListener('dragover', (event) => event.preventDefault());
   row.addEventListener('drop', async (event) => {
     event.preventDefault();
+    event.stopPropagation();
     const id = event.dataTransfer?.getData('text/plain');
     const from = appState.products.findIndex((product) => product.id === id);
     const to = appState.products.findIndex((product) => product.id === item.id);
     if (from < 0 || to < 0 || from === to) return;
     const [product] = appState.products.splice(from, 1);
+    product.groupId = item.groupId;
     appState.products.splice(to, 0, product);
+    appState.groups = populatedGroups(appState.groups, appState.products);
     ($('sort') as HTMLSelectElement).value = 'custom';
-    await api.storage.local.set({ products: appState.products, sortOrder: 'custom' });
+    await api.storage.local.set({ products: appState.products, groups: appState.groups, sortOrder: 'custom' });
     render();
   });
   row.prepend(handle);
+}
+
+function supportState(item: Product): 'expired' | 'soon' | null {
+  if (!item.release) return null;
+  const days = daysUntil(item.release.eolFrom);
+  if (item.release.isEol === true || (days !== null && days < 0)) return 'expired';
+  return days !== null && days <= appState.settings.days ? 'soon' : null;
 }
 
 function releaseState(item: Product): 'expired' | 'unknown' | 'current' | 'outdated' {
@@ -132,10 +142,8 @@ function itemHeading(item: Product): HTMLElement {
 }
 
 function itemRow(item: Product, scale: LifecycleScale | null): HTMLElement {
-  const days = daysUntil(item.release?.eolFrom);
-  const expired = item.release && (item.release.isEol === true || (days !== null && days < 0));
-  const warning = item.release && !expired && days !== null && days <= appState.settings.days;
-  const row = node('article', '', expired ? 'item alert-danger' : warning ? 'item alert-warning' : 'item');
+  const state = supportState(item);
+  const row = node('article', '', state === 'expired' ? 'item alert-danger' : state === 'soon' ? 'item alert-warning' : 'item');
   enableReordering(row, item);
   const head = node('div', '', 'item-head');
   head.append(
@@ -191,13 +199,29 @@ function groupRow(group: ProductGroup, items: Product[], scale: LifecycleScale |
   summary.append(node('strong', group.name));
   const descendants = (id: string): string[] => [id, ...appState.groups.filter((entry) => entry.parentId === id).flatMap((entry) => descendants(entry.id))];
   const ids = descendants(group.id);
-  const alerts = items.filter((item) => ids.includes(item.groupId || '') && (!item.release || releaseState(item) !== 'current'));
-  if (alerts.length) summary.append(node('span', alerts.map((item) => item.name).join(', '), 'group-alerts'));
+  const members = appState.products.filter((item) => ids.includes(item.groupId || ''));
+  for (const [state, label] of [['soon', 'próximos a caducar'], ['expired', 'caducados']] as const) {
+    const count = members.filter((item) => supportState(item) === state).length;
+    if (count) summary.append(node('span', `${count} ${label}`, `version-badge ${state === 'soon' ? 'outdated' : 'expired'} group-count`));
+  }
   details.append(summary);
   details.append(...items.filter((item) => item.groupId === group.id).map((item) => itemRow(item, scale)));
   details.append(...appState.groups.filter((entry) => entry.parentId === group.id).map((entry) => groupRow(entry, items, scale)));
   return details;
 }
+
+$('list').addEventListener('dragover', (event) => {
+  if (event.target === event.currentTarget) event.preventDefault();
+});
+$('list').addEventListener('drop', async (event) => {
+  if (event.target !== event.currentTarget) return;
+  event.preventDefault();
+  const item = appState.products.find((product) => product.id === event.dataTransfer?.getData('text/plain'));
+  if (!item?.groupId) return;
+  item.groupId = undefined;
+  appState.groups = populatedGroups(appState.groups, appState.products);
+  await api.storage.local.set({ products: appState.products, groups: appState.groups });
+});
 
 export function render(): void {
   const list = $('list');
